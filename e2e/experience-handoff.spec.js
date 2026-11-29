@@ -73,6 +73,11 @@ test('invalid numeric claims and stale experience responses cannot change a draf
   await section.getByRole('button', { name: 'Review experience response' }).click();
   await expect(section.getByRole('status')).toContainText('numerical claims');
   await expect(section.getByRole('article')).toHaveCount(0);
+  response.suggestions[0].proposed = '- Developed services for 20 years.';
+  await page.getByLabel('Experience AI JSON response').fill(JSON.stringify(response));
+  await section.getByRole('button', { name: 'Review experience response' }).click();
+  await expect(section.getByRole('status')).toContainText('including units');
+  await expect(section.getByRole('article')).toHaveCount(0);
   await page.getByLabel('Edit draft summary').fill('My new summary.');
   await expect(section.getByRole('button', { name: 'Review experience response' })).toBeDisabled();
   await expect(section.getByText('This draft changed. Prepare a new experience prompt.')).toBeVisible();

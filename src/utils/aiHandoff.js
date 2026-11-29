@@ -1,3 +1,4 @@
+import { supportedNumericClaims, NUMERIC_CLAIM_ERROR } from './numericClaims';
 import { validProposal } from './summaryProposal';
 
 export const HANDOFF_LIMIT = 50000;
@@ -53,5 +54,6 @@ export function importHandoff(text, request, review) {
     evidence: { path: evidence.path, quote: evidence.quote }, decision: 'pending'
   };
   if (!validProposal(proposal, review.source)) throw new Error('The response has invalid or oversized summary, reason or evidence fields.');
+  if (!supportedNumericClaims(proposal.proposed, proposal.evidence.quote)) throw new Error(NUMERIC_CLAIM_ERROR);
   return { ...review, proposal };
 }
