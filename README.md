@@ -98,7 +98,7 @@ npm run build
 npm run test:e2e
 ```
 
-The browser suite serves the built application under `/voca/` and tests the same refresh-safe hash routes used by GitHub Pages.
+The browser suite serves the built application at the domain root and tests the same refresh-safe hash routes used by GitHub Pages.
 
 ## 🎯 How to Use
 
@@ -230,7 +230,7 @@ The production site is deployed through GitHub Pages after the CI pipeline passe
 
 Live app:
 
-https://aniket-r2dev2.github.io/voca/
+https://voca.heyaniket.com/
 
 GitHub Actions workflow:
 
@@ -289,3 +289,5 @@ Browser tests validate actual extracted PDF text and paper dimensions with Poppl
 In a draft, select source passages under **Use your AI chat**, prepare and review the prompt, then copy it into your chosen chat service. Paste its JSON response back into Voca and inspect the suggested summary, reason and source evidence before accepting, editing or rejecting it. Save the draft to keep an accepted change.
 
 The prompt includes only selected summary/experience passages and the job description. Check those free-text fields for personal information before copying. The receiving chat service's policies and limits apply. Prompts and pasted responses are temporary; prepare a fresh prompt after leaving the page or changing the draft. Only the reviewed proposal is included when saving a draft. Automatic provider API access still requires the hosted transport work in M3.
+
+The custom domain is `voca.heyaniket.com`, with a DNS-only CNAME to `aniket-r2dev2.github.io`. `public/CNAME` preserves it during deployments. Browser drafts belong to their original origin: export a backup on the old site before moving, then import it on the new domain.
