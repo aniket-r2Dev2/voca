@@ -75,9 +75,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          site_url="https://aniket-r2dev2.github.io/voca/"
+          site_url="https://voca.heyaniket.com/"
           asset_url="$(node -p "require('./build/asset-manifest.json').files['main.js']")"
-          if [[ "$asset_url" != /voca/static/js/main.*.js ]]; then
+          if [[ "$asset_url" != /static/js/main.*.js ]]; then
             echo "::error::Unexpected production asset path: $asset_url"
             exit 1
           fi
@@ -90,7 +90,7 @@ jobs:
               && grep -Fq "$asset_url" /tmp/voca-live.html \
               && curl --fail --silent --show-error --location \
                 --connect-timeout 10 --max-time 20 \
-                "https://aniket-r2dev2.github.io$asset_url" -o /dev/null; then
+                "https://voca.heyaniket.com$asset_url" -o /dev/null; then
               echo "Verified: $site_url serves the current build and its JavaScript."
               exit 0
             fi

@@ -15,7 +15,7 @@ test.describe('GitHub Pages deep-link behavior', () => {
     });
 
     test('old /voca/' + route.hash + ' bookmark redirects to a functioning hash route', async ({ page }) => {
-      await page.goto('./' + route.hash, { waitUntil: 'domcontentloaded' });
+      await page.goto('/voca/' + route.hash, { waitUntil: 'domcontentloaded' });
       await expect(page).toHaveURL(new RegExp('#/' + route.hash + '$'));
       await expect(page.getByRole('heading', { name: route.heading })).toBeVisible();
     });

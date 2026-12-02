@@ -4,7 +4,7 @@ import { createWorker } from './index.mjs';
 const token = 't'.repeat(48);
 const input = { requestId: 'id', model: 'test-model', jobDescription: 'Build services', evidence: [{ path: 'profile.summary', quote: 'Built services.' }] };
 const proposal = { requestId: 'id', proposed: 'Built services.', reason: 'Relevant', evidence: input.evidence[0] };
-const env = () => ({ VOCA_RELAY_TOKEN: token, VOCA_ORIGIN: 'https://aniket-r2dev2.github.io', VOCA_MODELS: 'test-model', VOCA_RATE_LIMIT: { limit: async () => ({ success: true }) } });
+const env = () => ({ VOCA_RELAY_TOKEN: token, VOCA_ORIGIN: 'https://voca.heyaniket.com', VOCA_MODELS: 'test-model', VOCA_RATE_LIMIT: { limit: async () => ({ success: true }) } });
 function request(body = input, options = {}) {
   return new Request('https://voca-relay.example.workers.dev/api/tailor', { method: 'POST', headers: { Origin: env().VOCA_ORIGIN, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'X-Provider-Key': 'test-api-key' }, body: JSON.stringify(body), ...options });
 }

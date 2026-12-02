@@ -19,7 +19,7 @@ The Worker has no configured model or authentication secret by default and fails
    - `CLOUDFLARE_ACCOUNT_ID` — target account ID.
    - `VOCA_RELAY_TOKEN` — generate locally with `node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"`. Share only with intended beta testers through a private channel.
 4. Add an environment **variable** `VOCA_MODELS` containing comma-separated OpenAI model IDs available to your users and supporting Responses structured output. No model is assumed or silently substituted.
-5. Review `worker/wrangler.jsonc`. The frontend origin is `https://aniket-r2dev2.github.io` (origins have no `/voca` path). Rate-limit namespace `36001` must not conflict with another application in your Cloudflare account. The deployed Worker name is `voca-relay`; ensure it does not replace an unrelated Worker with that name.
+5. Review `worker/wrangler.jsonc`. The frontend origin is `https://voca.heyaniket.com` (origins have no `/voca` path). Rate-limit namespace `36001` must not conflict with another application in your Cloudflare account. The deployed Worker name is `voca-relay`; ensure it does not replace an unrelated Worker with that name.
 
 Never paste API tokens into chat or commit them to the repository. The repository workflow reads credentials from GitHub secrets and sends the relay secret over stdin to Wrangler.
 

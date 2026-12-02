@@ -7,7 +7,7 @@
   "preview_urls": false,
   "observability": { "enabled": false },
   "vars": {
-    "VOCA_ORIGIN": "https://aniket-r2dev2.github.io",
+    "VOCA_ORIGIN": "https://voca.heyaniket.com",
     "VOCA_MODELS": ""
   },
   "ratelimits": [

@@ -4,7 +4,7 @@ const path = require('path');
 
 const PORT = Number(process.env.PORT || 4173);
 const HOST = '127.0.0.1';
-const BASE_PATH = '/voca';
+const BASE_PATH = '';
 const BUILD_DIR = path.resolve(__dirname, '..', 'build');
 const INDEX_FILE = path.join(BUILD_DIR, 'index.html');
 const NOT_FOUND_FILE = path.join(BUILD_DIR, '404.html');

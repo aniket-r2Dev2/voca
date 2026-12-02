@@ -6,14 +6,14 @@
   <title>Redirecting to Voca</title>
 </head>
 <body>
-  <p>Redirecting to <a href="/voca/">Voca</a>...</p>
+  <p>Redirecting to <a href="/">Voca</a>...</p>
   <script>
     // Preserve older /voca/resume and /voca/job-match bookmarks on GitHub Pages.
     (function () {
-      var base = '/voca/';
+      var base = '/';
       var currentPath = window.location.pathname;
       var route = currentPath.indexOf(base) === 0
-        ? currentPath.slice(base.length).replace(/^\/+/, '')
+        ? currentPath.replace(/^\/voca\//, '/').slice(base.length).replace(/^\/+/, '')
         : '';
       window.location.replace(base + '#/' + route + window.location.search);
     }());

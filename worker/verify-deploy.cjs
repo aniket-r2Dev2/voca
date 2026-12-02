@@ -3,7 +3,7 @@
   if (url.protocol !== 'https:' || !url.hostname.endsWith('.workers.dev') || url.username || url.password || url.search || url.hash) throw new Error('Expected a Cloudflare workers.dev HTTPS deployment URL.');
   const endpoint = url.origin + '/api/capabilities';
   const token = process.env.VOCA_RELAY_TOKEN;
-  const origin = 'https://aniket-r2dev2.github.io';
+  const origin = 'https://voca.heyaniket.com';
   for (let attempt = 0; attempt < 12; attempt++) {
     const response = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}`, Origin: origin }, redirect: 'error', signal: AbortSignal.timeout(10000) });
     if (response.ok) {
