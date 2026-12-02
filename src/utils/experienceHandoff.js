@@ -1,3 +1,4 @@
+import { sameNumericClaims, NUMERIC_CLAIM_ERROR } from './numericClaims';
 const LIMIT = 4000;
 export const EXPERIENCE_HANDOFF_LIMIT = 100000;
 const bounded = (text, max = LIMIT) => typeof text === 'string' && text.trim() && text.length <= max;
@@ -61,6 +62,7 @@ export function importExperienceHandoff(text, request, review) {
       proposed: item.proposed, reason: item.reason, evidence: { quote: item.evidence.quote }, decision: 'pending' };
   });
   if (!validExperienceProposals(proposals, review.source)) throw new Error('Check for duplicate targets, invalid text or changed numerical claims. Return one line per bullet and preserve its numbers.');
+  if (proposals.some(item => !sameNumericClaims(item.before, item.proposed))) throw new Error(NUMERIC_CLAIM_ERROR);
   return { ...review, experienceProposals: proposals };
 }
 export function decideExperienceProposal(review, id, decision, edited) {
@@ -70,6 +72,7 @@ export function decideExperienceProposal(review, id, decision, edited) {
   const experienceProposals = review.experienceProposals.map(item => item.id === id ? resolved : item);
   if (!validExperienceProposals(experienceProposals, review.source)) throw new Error('Enter a nonempty single line of up to 4,000 characters.');
   if (decision === 'rejected') return { ...review, experienceProposals };
+  if (!sameNumericClaims(proposal.before, decision === 'edited' ? edited : proposal.proposed)) throw new Error(NUMERIC_CLAIM_ERROR);
   const entry = review.version.experiences[proposal.experienceIndex];
   const description = lines(entry);
   if (description[proposal.lineIndex] !== proposal.before) throw new Error('This bullet changed. Reject the suggestion and prepare a fresh prompt.');

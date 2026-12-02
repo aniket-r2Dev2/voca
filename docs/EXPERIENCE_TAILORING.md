@@ -10,9 +10,9 @@ Every suggestion shows its previous wording, suggested wording, explanation and 
 - Select 1–20 bullets; each line and output field is at most 4,000 characters, each eligible experience description at most 20,000, and prompt/response at most 100,000 characters.
 - Only selected original lines, their current draft wording, snapshot-specific entry/line identifiers and the JD are shared. Contact fields and structured employer/title/date fields are excluded; selected text can itself contain personal details, so review before copying.
 - Responses must match the prepared request and unchanged draft. Unknown or duplicate targets, evidence from a different bullet, multiline output and altered numeric tokens are rejected. Returned acceptance flags or extra fields cannot alter the profile.
-- Numerical-token checks do not prove semantic accuracy. They cannot detect every invented skill or reassigned achievement; the user must verify facts. Explicit user edits can change claims and are marked as edited.
+- Numerical-token checks do not prove semantic accuracy. They cannot detect every invented skill or reassigned achievement; the user must verify facts. Edited wording must also preserve numeric claims, including recognized units, currency and scale. See [numeric-check limits](NUMERIC_CLAIMS.md).
 - All pending suggestions must be resolved before a fresh batch. Importing a new batch replaces the previous review cards but retains approved draft text; this is not a complete history of all past batches.
-- Skills tailoring, multi-line restructuring and automatic API experience generation remain future work. Existing API generation still targets summaries only. Cloudflare activation is paused in issue #38.
+- Skills handoff is available separately. Multi-line restructuring and automatic API experience generation remain future work. Existing API generation still targets summaries only. Cloudflare activation is paused in issue #38.
 
 ## Persistence and verification
 

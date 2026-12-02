@@ -68,7 +68,7 @@ export default function ExperienceHandoff({ review, onChange }) {
           <span className="block whitespace-pre-wrap text-sm">{target.before}</span>
         </label>)}
       </fieldset>
-      <p>{selected.length} of 20 selected. Numerical claims in AI suggestions must stay unchanged. Your own edits require you to verify the facts.</p>
+      <p>{selected.length} of 20 selected. Numerical claims, including units, currency and qualifiers, must stay unchanged in suggestions and your edits. These checks do not verify meaning; review every claim.</p>
       {proposals.length > 0 && <p>Review or reject every pending bullet before another batch. Importing a new batch replaces these review cards; previously approved wording stays in the draft.</p>}
       <button className="underline" disabled={pending} onClick={prepare}>Prepare experience prompt</button>
     </>}

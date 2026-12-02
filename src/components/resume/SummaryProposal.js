@@ -32,6 +32,7 @@ export default function SummaryProposal({ review, onChange }) {
 
   return <section className="space-y-3 rounded border border-gray-400 p-4">
     <h3 className="font-semibold">Review a summary suggestion</h3>
+    <p>Numbers in suggested or edited wording must occur in the cited evidence with matching units, currency and qualifiers. Check every claim: these checks do not verify meaning or catch all factual changes.</p>
     <p>Try a local sample that selects a passage from your resume using words in the job description.</p>
     {!proposal && <button className="underline" onClick={sample}>Try sample suggestion</button>}
     {proposal && <>

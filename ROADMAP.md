@@ -1,6 +1,6 @@
 # Voca — Job-tailored Resume Roadmap
 
-Updated: 2026-11-28. This replaces the previous broad career-workspace delivery order.
+Updated: 2026-11-30. This replaces the previous broad career-workspace delivery order.
 
 > Upload your resume. Paste the job description. Use your AI. Review the changes. Download your tailored resume.
 
@@ -131,6 +131,7 @@ First backend slice: [local OpenAI relay and setup](docs/PROVIDER_RELAY.md). Fix
 - [ ] Complete broader AI-assisted prioritization of supported skills/experience using the source and JD; summary/bullet rewriting is available through manual handoff.
 - [ ] Include source entry IDs and an explanation for each suggested change.
 - [ ] Lock employer names, titles, dates, credentials and numerical claims unless the user explicitly edits the underlying source.
+- [x] Add numeric-claim checks at browser summary/bullet import and approval, including edited wording: cited summary numbers and unchanged bullet numbers with recognized units/currency/scale. Legacy drafts remain readable; semantic verification is still pending. See [limits](docs/NUMERIC_CLAIMS.md).
 - [ ] Reject unknown source references and prohibited fact changes; flag unsupported JD requirements instead of inserting them.
 - [ ] Treat resume/JD text and returned output as untrusted data; never execute instructions, HTML or tool calls from them.
 - [ ] Validate schema/size and show accept/reject/edit controls before any proposal becomes an approved version.
