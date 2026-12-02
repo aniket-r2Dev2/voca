@@ -46,7 +46,7 @@ Official billing references (checked 2026-11-01):
 
 ## Where we are now
 
-Current delivery snapshot: source/JD drafts and TXT/DOCX/PDF import are shipped. Manual AI review supports summaries and experience bullets. Provider code and Cloudflare deployment setup are implemented; hosted activation is paused in #38.
+Current delivery snapshot: source/JD drafts and TXT/DOCX/PDF import are shipped. Manual AI review supports summaries and experience bullets. The Cloudflare Workers Free relay is deployed and passed no-cost production checks; the configured frontend rebuild and billable provider smoke remain tracked in #38.
 
 | Area | Existing capability | Work still needed |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ Current delivery snapshot: source/JD drafts and TXT/DOCX/PDF import are shipped.
 | Resume builder | Manual editors, visual templates and source/JD/tailor/review/download workspace | Broader supported changes |
 | Export | Visual PDF; selectable-text PDF and editable DOCX with A4/Letter; draft-specific downloads | Broader text-PDF script/font support and cross-editor DOCX verification |
 | Matching | Basic deterministic job matching; local JD quote checklist plus reviewed AI requirement extraction via manual handoff | Automatic provider transport and richer semantic analysis |
-| AI | Manual summary/experience-bullet/skills handoff; OpenAI relay/browser flow and Cloudflare setup | Hosted activation paused in #38; additional providers pending |
+| AI | Manual summary/experience-bullet/skills handoff; OpenAI relay/browser flow; restricted Cloudflare Workers beta deployed | End-to-end hosted flow and explicitly authorized provider smoke pending in #38; additional providers pending |
 | Data controls | JSON backup/restore and deletion include drafts, JDs and review decisions; credentials excluded | Preserve compatibility as review expands |
 | Quality | Unit/build/desktop/mobile CI; Pages deployment smoke check | Import, AI failures, factual constraints and end-to-end tailored-output tests |
 
@@ -111,9 +111,9 @@ Likely affected: src/App.js, a new src/pages/Tailor.js, new tailoring components
 
 ### M3 — Provider connection and first complete tailoring flow
 
-Hosting activation is **paused at the owner’s request in #38**. Target: **Cloudflare Workers Free**. [Deployment setup](docs/CLOUDFLARE_DEPLOYMENT.md) implements a token-protected beta, rate limiting and manual GitHub deployment. Account secrets, actual deployment, live provider smoke and production CPU verification are still required before public activation.
+Hosting activation resumed on 2026-12-02. Target: **Cloudflare Workers Free**. [Deployment setup](docs/CLOUDFLARE_DEPLOYMENT.md) implements a token-protected beta and rate limiting. Worker `voca-relay` is deployed at `https://voca-relay.heyaniket.workers.dev` from main commit `a17c335`; GitHub Actions run [#1](https://github.com/aniket-r2Dev2/voca/actions/runs/46838484891) passed. The production verification confirmed HTTPS, authenticated capabilities, CORS and unauthenticated rejection without a provider request. GitHub Actions now has the repository `VOCA_RELAY_URL` variable for the frontend build. Production CPU/free-tier usage review, the frontend rebuild, end-to-end review/export checks and an explicitly authorized billable provider smoke remain release gates; keep the beta token-protected and do not advertise anonymous access.
 
-First backend slice: [local OpenAI relay and setup](docs/PROVIDER_RELAY.md). Fixed endpoint, request-scoped keys, bounded requests, validated summary output, mocked tests and an explicit opt-in live smoke procedure are implemented. The browser connection flow is implemented for configured relays, including in-memory credentials, model selection, exact payload consent, cancellation and mandatory review. Public hosting and real provider-account verification remain pending; M3 is not complete.
+First backend slice: [local OpenAI relay and setup](docs/PROVIDER_RELAY.md). Fixed endpoint, request-scoped keys, bounded requests, validated summary output, mocked tests and an explicit opt-in live smoke procedure are implemented. The browser connection flow is implemented for configured relays, including in-memory credentials, model selection, exact payload consent, cancellation and mandatory review. The restricted Cloudflare Worker is now hosted; real provider-account verification and the end-to-end user flow remain pending, so M3 is not complete.
 
 - [ ] Complete a transport/security decision before implementing browser credential entry.
 - [x] Implement the first provider adapter (OpenAI) against the summary proposal contract, with mocked CI and an explicit opt-in live smoke procedure. Live credentials have not been tested.
