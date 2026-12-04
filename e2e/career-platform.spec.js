@@ -6,13 +6,15 @@ const navigate = async (page, name) => {
   await page.getByRole('link', { name, exact: true }).click();
 };
 
-test('career workspace navigation, theme, keyboard access and layouts', async ({ page }) => {
+test('career workspace navigation, theme, keyboard access and layouts', async ({ page }, testInfo) => {
   await page.emulateMedia({ colorScheme:'dark', reducedMotion:'reduce' });
   await page.goto('./');
   await expect(page.getByRole('heading', { level:1 })).toHaveText('Your next chapter starts here.');
   await expect(page.locator('html')).toHaveClass('dark');
+  await page.screenshot({path:testInfo.outputPath('overview-dark.png'),fullPage:true});
   await page.emulateMedia({ colorScheme:'light' });
   await expect(page.locator('html')).not.toHaveClass('dark');
+  await page.screenshot({path:testInfo.outputPath('overview-light.png'),fullPage:true});
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name:'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -20,6 +22,7 @@ test('career workspace navigation, theme, keyboard access and layouts', async ({
   await expect(page.getByRole('heading', { level:1 })).toHaveText('Your next chapter starts here.');
   for (const [name,title] of [['Career profile','The foundation of your next chapter.'],['Resumes','A resume that feels like you.'],['Job analysis','Understand the opportunity.'],['Applications','Keep your next move in sight.'],['Interview prep','Tell your story with confidence.'],['Settings & data','Your workspace. Your control.']]) {
     await navigate(page,name);
+    await expect(page.getByRole('main')).toBeFocused();
     await expect(page.getByRole('heading', { level:1 })).toHaveText(title);
     await page.reload();
     await expect(page.getByRole('heading', { level:1 })).toHaveText(title);

@@ -14,16 +14,16 @@ const CareerProfile = lazy(() => import('./pages/CareerProfile'));
 const Applications = lazy(() => import('./pages/Applications'));
 const Interviews = lazy(() => import('./pages/Interviews'));
 
-function RouteFocus() {
+function RouteFocus({ menuOpen }) {
   const { pathname } = useLocation();
   const previous = useRef(pathname);
   useEffect(() => {
-    if (previous.current !== pathname) {
+    if (!menuOpen && previous.current !== pathname) {
       document.getElementById('workspace-content')?.focus();
       window.scrollTo(0, 0);
       previous.current = pathname;
     }
-  }, [pathname]);
+  }, [pathname, menuOpen]);
   return null;
 }
 
@@ -50,7 +50,7 @@ const App = () => {
     <Router>
       <div className="voca-shell">
         <Navigation open={menuOpen} setOpen={setMenuOpen} />
-        <RouteFocus />
+        <RouteFocus menuOpen={menuOpen} />
         <main inert={menuOpen ? true : undefined} className="workspace-content" id="workspace-content" tabIndex={-1}>
         {(profileBootstrap.status === 'error' || profileBootstrap.status === 'invalid-canonical') && (
           <div className="mx-auto mt-4 max-w-4xl px-4" role="alert">
