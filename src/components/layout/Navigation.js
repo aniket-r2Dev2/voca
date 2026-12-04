@@ -13,7 +13,7 @@ const Navigation = () => {
         <Link to="/" className="flex items-center space-x-2 text-linkedin-600 hover:text-linkedin-700 transition-colors shrink-0"><Briefcase className="w-6 h-6" /><span className="font-bold text-lg hidden sm:inline">Voca</span><span className="font-bold text-lg sm:hidden">Voca</span></Link>
         <div className="flex space-x-1 overflow-x-auto">
           <Link to="/tailor" aria-label="Tailor my resume" className={linkClass('/tailor')}><Pencil className="w-4 h-4" /><span className="hidden sm:inline">Tailor</span></Link>
-          <Link to="/" aria-label="Experiences" className={linkClass('/')}><Briefcase className="w-4 h-4" /><span className="hidden sm:inline">Experiences</span></Link>
+          <Link to="/experiences" aria-label="Experiences" className={linkClass('/experiences')}><Briefcase className="w-4 h-4" /><span className="hidden sm:inline">Experiences</span></Link>
           <Link to="/resume" aria-label="Resume" className={linkClass('/resume')}><FileText className="w-4 h-4" /><span className="hidden sm:inline">Resume</span></Link>
           <Link to="/job-match" aria-label="Job Match" className={linkClass('/job-match')}><FileSearch className="w-4 h-4" /><span className="hidden sm:inline">Job Match</span></Link>
         </div>

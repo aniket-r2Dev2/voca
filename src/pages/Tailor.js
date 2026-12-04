@@ -1,3 +1,5 @@
+import ImportSectionReview from '../components/resume/ImportSectionReview';
+import { parseImportSections, confirmImportSections } from '../utils/importSections';
 import SkillOrder from '../components/resume/SkillOrder';
 import RequirementsHandoff from '../components/resume/RequirementsHandoff';
 import SkillsHandoff from '../components/resume/SkillsHandoff';
@@ -5,7 +7,7 @@ import RequirementMap from '../components/resume/RequirementMap';
 import DocxExport from '../components/resume/DocxExport';
 import React, { useEffect, useRef, useState } from 'react';
 import useCareerStore from '../hooks/useCareerStore';
-import { parseResumeText, readResumeFile, RESUME_IMPORT_MAX_BYTES } from '../utils/resumeImport';
+import { readResumeFile } from '../utils/resumeImport';
 import { createResumeTextPdf, resumeTextBlocks } from '../utils/resumeTextPdf';
 
 import { JD_LIMIT, reopenDraft, saveDraft, sourceSnapshot, validDrafts } from '../utils/tailorDrafts';
@@ -27,6 +29,7 @@ export default function Tailor() {
   useEffect(() => () => activeImport.current?.abort(), []);
   const [job, setJob] = useState({ description: '', company: '', role: '' });
   const [review, setReview] = useState(null);
+  const [sectionReview, setSectionReview] = useState(null);
   const [error, setError] = useState('');
 
   const [notice, setNotice] = useState('');
@@ -95,19 +98,29 @@ export default function Tailor() {
     setError('');
     try {
       let source = careerProfile;
+      if (!job.description.trim() || job.description.length > JD_LIMIT) throw new Error('Enter a job description of up to 30,000 characters.');
       if (mode === 'text') {
-        if (new Blob([text]).size > RESUME_IMPORT_MAX_BYTES) throw new Error('Use up to 1 MiB of resume text.');
-        const { draft, remaining } = parseResumeText(text);
-        source = { ...draft, profile: { ...draft.profile, summary: [draft.profile.summary, remaining].filter(Boolean).join('\n\n') } };
+        setSectionReview(parseImportSections(text));
+        return;
       }
       if (!source || !resumeTextBlocks(source).length) throw new Error('Your profile is empty. Paste a resume or choose a TXT, DOCX or PDF file.');
-      if (!job.description.trim() || job.description.length > JD_LIMIT) throw new Error('Enter a job description of up to 30,000 characters.');
       source = sourceSnapshot(source);
       setNotice('');
       setReview({ id: crypto.randomUUID(), revision: 0, source, version: source, job: { ...job } });
     } catch (err) {
       setError(err.message);
     }
+  }
+
+  function confirmSource() {
+    setError('');
+    try {
+      const source = sourceSnapshot(confirmImportSections(sectionReview));
+      if (!resumeTextBlocks(source).length) throw new Error('Add resume content before continuing.');
+      setReview({ id: crypto.randomUUID(), revision: 0, source, version: source, job: { ...job } });
+      setSectionReview(null);
+      setNotice('');
+    } catch (err) { setError(err.message); }
   }
 
   function download() {
@@ -124,7 +137,7 @@ export default function Tailor() {
     <p>Prepare a resume for one job. Choose Save draft to keep a copy and its job description in this browser.</p>
     {!storedDraftsValid && <p role="alert">Saved drafts could not be read. Restore a backup from the Resume page.</p>}
     {notice && <p role="status">{notice}</p>}
-    {!review && drafts.length > 0 && <section className="space-y-2">
+    {!review && !sectionReview && drafts.length > 0 && <section className="space-y-2">
       <h2 className="text-xl font-semibold">Saved drafts</h2>
       <ul>{drafts.map(draft => <li className="flex flex-wrap items-center justify-between gap-2 border-b py-2" key={draft.id}>
         <button className="text-left underline" onClick={() => { setReview(reopenDraft(draft)); setNotice(''); setError(''); }}>
@@ -134,7 +147,7 @@ export default function Tailor() {
       </li>)}</ul>
     </section>}
     {error && <p role="alert" className="rounded border border-red-400 p-3">{error}</p>}
-    {!review ? <form onSubmit={prepare} className="space-y-5">
+    {sectionReview ? <ImportSectionReview review={sectionReview} onChange={setSectionReview} onConfirm={confirmSource} onCancel={() => { setSectionReview(null); setError(''); }} /> : !review ? <form onSubmit={prepare} className="space-y-5">
       <fieldset disabled={loading} className="space-y-3">
         <legend className="text-lg font-semibold">Source resume</legend>
         <label className="block"><input type="radio" checked={mode === 'profile'} onChange={() => setMode('profile')} /> Use my Voca profile</label>

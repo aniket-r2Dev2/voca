@@ -1,6 +1,6 @@
 # Voca — Job-tailored Resume Roadmap
 
-Updated: 2026-12-04. The next delivery priority is reliable resume import and section review. Milestone IDs remain stable; the priority order below governs new work.
+Updated: 2026-12-04. The first section-review slice is implemented; broader layout recognition remains incremental work. Milestone IDs remain stable; the priority order below governs new work.
 
 > Upload your resume. Paste the job description. Use your AI. Review the changes. Download your tailored resume.
 
@@ -79,13 +79,15 @@ Export correctness, accessibility, factual safeguards and failure recovery apply
 
 ### First implementation slice — Review your imported resume by section
 
-- [ ] Make **Tailor my resume** the primary landing journey while retaining access to existing tools and saved data.
-- [ ] After extraction, show editable sections and the original extracted text before confirming a source snapshot.
-- [ ] Support correcting section assignment, role/company boundaries and ordering without replacing the master profile.
-- [ ] Keep unrecognized content in an explicit unassigned area; never silently discard it or bury it in the professional summary.
-- [ ] Flag uncertain dates, columns, tables and missing sections for user correction; do not invent values.
+Implemented: a required local section review for Tailor imports, editable fields and entry ordering, explicit unassigned text, original extraction retained in saved sources/backups, and PDF/DOCX notes/Additional information output. Explicit headings and pipe-separated boundaries are recognized; ambiguous layouts and dates still require user correction. Broader automatic layout mapping remains open.
+
+- [x] Make **Tailor my resume** the primary landing journey while retaining access to existing tools and saved data.
+- [x] After extraction, show editable sections and the original extracted text before confirming a source snapshot.
+- [x] Support correcting section assignment, role/company boundaries and ordering without replacing the master profile.
+- [x] Keep unrecognized content in an explicit unassigned area; never silently discard it or bury it in the professional summary.
+- [x] Flag uncertain dates, columns, tables and missing sections for user correction; do not invent values.
 - [ ] Use representative synthetic PDF/DOCX/TXT fixtures, including multi-column and ambiguous layouts, to verify text preservation, correction, cancellation and recovery.
-- [ ] Verify the confirmed source survives draft save/reload, backup/restore and PDF/DOCX export; preserve existing backup compatibility.
+- [x] Verify the confirmed source survives draft save/reload, backup/restore and PDF/DOCX export; preserve existing backup compatibility.
 
 **Acceptance:** a user imports a typical resume, corrects its sections, confirms the source, adds a JD and creates a separate draft without retyping the whole document or losing source content. Extraction and review remain local. OCR remains deferred.
 

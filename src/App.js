@@ -38,7 +38,8 @@ const App = () => {
           </div>
         )}
         <Routes>
-          <Route path="/" element={<Dashboard />} />
+          <Route path="/" element={<Navigate to="/tailor" replace />} />
+          <Route path="/experiences" element={<Dashboard />} />
           <Route path="/tailor" element={<Tailor />} />
           <Route path="/resume" element={<Resume />} />
           <Route path="/job-match" element={<JobMatch />} />

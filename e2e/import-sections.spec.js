@@ -1,0 +1,65 @@
+const { test, expect } = require('@playwright/test');
+const { jsPDF } = require('jspdf');
+const { ZipWriter, Uint8ArrayWriter, TextReader } = require('@zip.js/zip.js');
+const { execFileSync } = require('node:child_process');
+const source = 'Name: Alex\nSummary\nBuilds tools.\nExperience\nEngineer | Example\nBuilt services.\nEducation\nBSc | College\nHonours thesis\nProjects\nCLI project\nCertifications\nCloud | Institute\nRenewal pending\nSkills\nReact; SQL';
+async function file(kind) {
+  if (kind === 'txt') return { name: 'resume.txt', mimeType: 'text/plain', buffer: Buffer.from(source) };
+  if (kind === 'pdf') {
+    const pdf = new jsPDF(); pdf.text(source.split('\n'), 15, 15);
+    return { name: 'resume.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf.output('arraybuffer')) };
+  }
+  const zip = new ZipWriter(new Uint8ArrayWriter(), { useWebWorkers: false });
+  await zip.add('[Content_Types].xml', new TextReader('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'));
+  await zip.add('word/document.xml', new TextReader('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + source.split('\n').map(line => '<w:p><w:r><w:t>' + line + '</w:t></w:r></w:p>').join('') + '</w:body></w:document>'));
+  return { name: 'resume.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from(await zip.close()) };
+}
+for (const kind of ['txt', 'pdf', 'docx']) test(`review ${kind} sections, correct source and preserve exported content`, async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Tailor my resume' })).toBeVisible();
+  await page.getByLabel('Paste text or open a TXT, DOCX or PDF file').check();
+  await page.getByLabel('Open TXT (1 MiB), DOCX or PDF (5 MiB)').setInputFiles(await file(kind));
+  await expect(page.getByLabel('Resume text')).toHaveValue(/Honours thesis/);
+  await page.getByLabel('Job description', { exact: true }).fill('Build reliable services');
+  await page.getByRole('button', { name: 'Review draft' }).click();
+  const section = page.getByRole('region', { name: 'Review imported sections' });
+  await expect(section.getByLabel('Summary', { exact: true })).toHaveValue('Builds tools.');
+  await section.getByRole('region', { name: 'Experience', exact: true }).getByLabel('Company', { exact: true }).fill('Reviewed Example');
+  await section.getByRole('region', { name: 'Projects', exact: true }).getByRole('button', { name: 'Move to unassigned' }).click();
+  await expect(section.getByLabel('Unassigned content')).toHaveValue('CLI project');
+  expect(await page.evaluate(() => localStorage.getItem('voca_career_profile_v1'))).toBeNull();
+  await page.getByRole('button', { name: 'Confirm source and continue' }).click();
+  await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Build reliable services', exact: true }).click();
+  const career = await page.evaluate(() => JSON.parse(localStorage.getItem('voca_career_profile_v1')));
+  expect(career.experiences).toEqual([]);
+  expect(career.tailorDrafts[0].source.experiences[0].company).toBe('Reviewed Example');
+  expect(career.tailorDrafts[0].source.importReview.originalText).toContain('Honours thesis');
+  const pdfDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download draft PDF' }).click();
+  const pdfText = execFileSync('pdftotext', [await (await pdfDownload).path(), '-'], { encoding: 'utf8' });
+  for (const text of ['Reviewed Example', 'Honours thesis', 'Renewal pending', 'Additional information', 'CLI project']) expect(pdfText).toContain(text);
+  const docxDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Download draft DOCX/ }).click();
+  const xml = execFileSync('python3', ['-c', 'import zipfile,sys;print(zipfile.ZipFile(sys.argv[1]).read("word/document.xml").decode())', await (await docxDownload).path()], { encoding: 'utf8' });
+  expect(xml).toContain('Honours thesis'); expect(xml).toContain('CLI project');
+});
+
+test('unassigned text can be corrected, reassigned, and cancelled without saving', async ({ page }) => {
+  await page.goto('./#/tailor');
+  await page.getByLabel('Paste text or open a TXT, DOCX or PDF file').check();
+  await page.getByLabel('Resume text').fill('Unlabelled experience\nCompany and role need review');
+  await page.getByLabel('Job description', { exact: true }).fill('Build tools');
+  await page.getByRole('button', { name: 'Review draft' }).click();
+  await expect(page.getByLabel('Summary', { exact: true })).toHaveValue('');
+  await page.getByLabel('Move unassigned text to').selectOption('experiences');
+  await page.getByRole('button', { name: 'Assign unassigned text' }).click();
+  await expect(page.getByLabel('Unassigned content')).toHaveValue('');
+  await expect(page.getByLabel('Description', { exact: true })).toHaveValue(/Unlabelled experience/);
+  await page.getByRole('button', { name: 'Back to resume inputs' }).click();
+  await expect(page.getByLabel('Resume text')).toHaveValue(/Company and role need review/);
+  expect(await page.evaluate(() => localStorage.getItem('voca_career_profile_v1'))).toBeNull();
+  await page.getByRole('link', { name: 'Experiences', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Work Experience Tracker' })).toBeVisible();
+});

@@ -24,5 +24,7 @@ test('open a compressed Word resume, correct it, and recover from a failed repla
   expect(await page.evaluate(() => localStorage.getItem('voca_career_profile_v1'))).toBeNull();
   await page.getByLabel('Job description').fill('Develop identity services');
   await page.getByRole('button', { name: 'Review draft' }).click();
-  await expect(page.getByLabel('Edit draft summary')).toHaveValue('Built identity services.');
+  await page.getByRole('button', { name: 'Confirm source and continue' }).click();
+  await expect(page.getByLabel('Edit draft summary')).toHaveValue('');
+  await expect(page.getByText('Built identity services.', { exact: true }).last()).toBeVisible();
 });

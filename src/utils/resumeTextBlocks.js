@@ -29,6 +29,7 @@ export function resumeTextBlocks(career) {
   section('Education', items(career.education), (edu) => {
     add(join([edu.degree, edu.institution]), 'entry');
     add(join([dates(edu.startYear, edu.endYear || edu.graduationYear), edu.location]), 'detail');
+    add(edu.description);
     if (text(edu.gpa)) add(`Grade: ${text(edu.gpa)}`);
   });
   section('Certifications', items(career.certifications), (cert) => {
@@ -36,6 +37,7 @@ export function resumeTextBlocks(career) {
     add(join([cert.issueDate, cert.expiryDate ? `Expires: ${text(cert.expiryDate)}` : '']), 'detail');
     if (text(cert.credentialId)) add(`Credential: ${text(cert.credentialId)}`);
     add(cert.url);
+    add(cert.description);
   });
   section('Projects', items(career.projects), (project) => {
     add(project.name, 'entry');
@@ -52,6 +54,7 @@ export function resumeTextBlocks(career) {
     add(dates(entry.startDate, entry.endDate, entry.current), 'detail');
     add(entry.description);
   });
+  if (text(career.importReview?.unassigned)) { add('Additional information', 'section'); add(career.importReview.unassigned); }
   return blocks;
 }
 

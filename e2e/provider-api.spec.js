@@ -5,6 +5,7 @@ async function prepare(page) {
   await page.getByLabel('Resume text').fill('Name: Alex\nEmail: private@example.com\nSummary\nBuilt identity services.');
   await page.getByLabel('Job description').fill('Build identity services');
   await page.getByRole('button', { name: 'Review draft' }).click();
+  await page.getByRole('button', { name: 'Confirm source and continue' }).click();
   await page.getByRole('checkbox', { name: /Original summary/ }).check();
   await page.getByRole('button', { name: 'Prepare AI prompt' }).click();
   await page.getByLabel('Relay access token').fill('test-relay-secret');

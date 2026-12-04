@@ -60,6 +60,7 @@ test('draft DOCX excludes pending wording and exports accepted edits after reope
   await page.getByLabel('Job description').fill('PRIVATE JOB DESCRIPTION');
   await page.getByLabel('Role (optional)').fill('DOCX draft');
   await page.getByRole('button', { name: 'Review draft' }).click();
+  await page.getByRole('button', { name: 'Confirm source and continue' }).click();
   await page.getByRole('checkbox', { name: /Original summary/ }).check();
   await page.getByRole('button', { name: 'Prepare AI prompt' }).click();
   const prompt = await page.getByLabel('Prompt to share').inputValue();
