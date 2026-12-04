@@ -1,6 +1,6 @@
 # Voca — Job-tailored Resume Roadmap
 
-Updated: 2026-11-30. This replaces the previous broad career-workspace delivery order.
+Updated: 2026-12-04. The next delivery priority is reliable resume import and section review. Milestone IDs remain stable; the priority order below governs new work.
 
 > Upload your resume. Paste the job description. Use your AI. Review the changes. Download your tailored resume.
 
@@ -27,7 +27,7 @@ Manual editing and existing exports remain usable without AI or a Voca account.
 ### Automatic tailoring: bring your own API key
 - Users supply access to their own provider API account; provider usage/credits are billed under that account.
 - OpenAI, Anthropic and Google Gemini are target integrations, delivered one at a time.
-- Start with one verified adapter (OpenAI proposed), then Anthropic, then Gemini.
+- Finish the deployed OpenAI summary adapter and extend it to selected experience bullets, then add Anthropic, then Gemini.
 - Add an advanced OpenAI-compatible endpoint option only after endpoint, authentication, model and structured-output compatibility tests. Do not advertise support for every AI service.
 - Provider/model selection must reflect actual supported capabilities and access, not a frozen list of model names.
 - Voca does not charge for creating, reviewing or downloading a resume; AI providers may charge for requests.
@@ -46,12 +46,12 @@ Official billing references (checked 2026-11-01):
 
 ## Where we are now
 
-Current delivery snapshot: source/JD drafts and TXT/DOCX/PDF import are shipped. Manual AI review supports summaries and experience bullets. The Cloudflare Workers Free relay is deployed and verified; the frontend is rebuilt on GitHub Pages with the relay URL. Hosted provider generation and billable smoke remain tracked in #38.
+Voca is live at https://voca.heyaniket.com with HTTPS enforced (#48). Source/JD drafts and local TXT/DOCX/text-PDF import are shipped. Manual AI review supports summaries, experience bullets, skills and JD requirements; skill ordering and numeric-claim checks are shipped. The OpenAI API flow currently proposes summaries only. The Cloudflare relay is deployed with authentication/CORS checks, but is a token-protected restricted beta. Real hosted provider generation through review/export, production CPU review and an explicitly authorized billable smoke remain tracked in #38. Passing CI does not close those release gates.
 
 | Area | Existing capability | Work still needed |
 | --- | --- | --- |
 | Career data | Canonical profile, migration, immutable source snapshots and saved job-specific drafts | Broader section tailoring |
-| Import | Local TXT/DOCX/text-PDF import and pasted text, with editable review | Richer mapping; OCR remains deferred |
+| Import | Local TXT/DOCX/text-PDF import and pasted text, with editable review | Priority 1: structured section mapping and correction; OCR remains deferred |
 | Resume builder | Manual editors, visual templates and source/JD/tailor/review/download workspace | Broader supported changes |
 | Export | Visual PDF; selectable-text PDF and editable DOCX with A4/Letter; draft-specific downloads | Broader text-PDF script/font support and cross-editor DOCX verification |
 | Matching | Basic deterministic job matching; local JD quote checklist plus reviewed AI requirement extraction via manual handoff | Automatic provider transport and richer semantic analysis |
@@ -62,29 +62,48 @@ Current delivery snapshot: source/JD drafts and TXT/DOCX/PDF import are shipped.
 Text PDF currently supports Western European text and explicitly rejects unsupported characters; visual PDF remains available.
 Existing audit reporting is not a clean security bill: dependency remediation remains tracked in #23.
 
-## Preserve, modify and add
+## Next delivery priorities
 
-### Preserve
-- Canonical career data, existing migration and recovery paths.
-- TXT import validation/review, current editors and PDF exports.
-- Free core, no mandatory Voca login, user-controlled local storage, backup and deletion.
-- MIT/open-source contribution standards and CI/deployment verification.
+These are planned deliverables, not shipped capabilities. M1 and the original M2 extraction scope remain complete; richer section mapping is the next increment. M3–M5 remain incomplete.
 
-### Modify
-- Make the primary journey "Tailor my resume", rather than several disconnected career tools.
-- Reuse import review but import into a working source draft; replacement of the master remains a separate explicit action.
-- Pass a selected resume/version to previews and exports instead of always reading the master profile.
-- Expand backup and deletion to cover versions and JDs with backward-compatible migrations.
-- Explain local processing versus external AI requests accurately; never say all data stays on-device when cloud AI is enabled.
-- Move minimal JD analysis, evidence mapping and versioning ahead of cosmetic redesign.
+| Priority | Deliverable | Completion criteria |
+| --- | --- | --- |
+| 1 — Next | Reliable resume import and section review | Map common PDF/DOCX/TXT layouts into editable profile, experience, education, skills, projects and certifications. Preserve uncertain text visibly and require source confirmation before tailoring. |
+| 2 | Complete OpenAI tailoring | Generate summary and selected experience-bullet proposals in one guided flow, with source references, individual accept/edit/reject and a separate saved version. |
+| 3 | Unified comparison and quality report | Present original/proposed text, reasons, source evidence and unresolved requirements together. Keep job-requirement coverage separate from document-quality checks. |
+| 4 | Provider choice and accessible onboarding | Add Anthropic, then Gemini, using the same contract and failure tests. Resolve restricted relay access before advertising public automatic generation. Keep manual chat handoff available. |
+| 5 | Export confidence | Verify approved content, reading order, links, long sections and pagination in PDF/DOCX, including Word/Google Docs checks; broaden text-PDF fonts/scripts. |
+| 6 — After core release | Adjacent application tools | Start with reviewed cover letters using the source/JD, then a lightweight application tracker linked to saved drafts. Define separate acceptance criteria before implementation. |
 
-### Add
-- A Tailor workspace with source resume, JD, generation status and resumable drafts.
-- A version schema: source snapshot/revision, JD, company/role, approved content, change decisions, provider/model metadata and timestamps.
-- Provider-neutral request/result contract and an independently tested transport.
-- Change review with before/after content, reason, source references and unsupported-requirement warnings.
-- Manual prompt handoff and validated response import.
-- DOCX/PDF imports and editable DOCX export.
+Export correctness, accessibility, factual safeguards and failure recovery apply to every earlier priority; priority 5 is broader compatibility work, not permission to ship broken downloads.
+
+### First implementation slice — Review your imported resume by section
+
+- [ ] Make **Tailor my resume** the primary landing journey while retaining access to existing tools and saved data.
+- [ ] After extraction, show editable sections and the original extracted text before confirming a source snapshot.
+- [ ] Support correcting section assignment, role/company boundaries and ordering without replacing the master profile.
+- [ ] Keep unrecognized content in an explicit unassigned area; never silently discard it or bury it in the professional summary.
+- [ ] Flag uncertain dates, columns, tables and missing sections for user correction; do not invent values.
+- [ ] Use representative synthetic PDF/DOCX/TXT fixtures, including multi-column and ambiguous layouts, to verify text preservation, correction, cancellation and recovery.
+- [ ] Verify the confirmed source survives draft save/reload, backup/restore and PDF/DOCX export; preserve existing backup compatibility.
+
+**Acceptance:** a user imports a typical resume, corrects its sections, confirms the source, adds a JD and creates a separate draft without retyping the whole document or losing source content. Extraction and review remain local. OCR remains deferred.
+
+### Release gates alongside priorities 1–2
+
+- [ ] Complete the hosted generation → review → save → export flow and production CPU/free-tier usage review tracked in #38. A billable provider smoke requires explicit authorization; CI remains mocked.
+- [ ] Expand fact checks beyond numeric claims: preserve employers, historical job titles, dates and credentials; reject unknown source references and flag unsupported requirements.
+- [ ] Require explicit confirmation for preferences such as relocation/remote work. Never infer them from a JD.
+- [ ] Test invalid keys, quota/rate limits, timeout, cancellation, stale responses and malformed output without overwriting drafts or silently retrying paid requests.
+- [ ] Align README and setup guidance with shipped import/export and AI capabilities; clearly distinguish manual mode, restricted API beta and future provider support.
+
+## Preserve throughout delivery
+
+- Free editing/review/export, no mandatory Voca account, local drafts, backup and deletion.
+- Immutable source snapshots, separate job-specific versions and explicit approval before applying AI changes.
+- In-memory credentials, disclosed external processing and no hidden provider fallback.
+- Existing editors, visual templates, exports, migration/recovery paths and small reviewable PRs.
+- No authoritative ATS score, factual-accuracy guarantee or hiring-outcome promise.
 
 ## Delivery order and acceptance criteria
 
@@ -97,7 +116,6 @@ Existing audit reporting is not a clean security bill: dependency remediation re
 - [x] Migrate backup/restore/deletion to include drafts, JDs and versions without losing existing profiles.
 **Acceptance:** user can prepare a source + JD draft, edit it, reload and export it without changing the master. Cancelled/failed writes preserve existing data. Old backups still restore. No provider request occurs.
 
-Likely affected: src/App.js, a new src/pages/Tailor.js, new tailoring components/hooks/schema utilities, src/hooks/useCareerStore.js, src/utils/careerBackup.js, src/utils/localDataPrivacy.js, src/pages/Resume.js and export utilities. Final paths are implementation decisions.
 
 ### M2 — Practical resume inputs (complete)
 - [x] Add local DOCX extraction to the editable Tailor source-review flow.
@@ -135,7 +153,7 @@ First backend slice: [local OpenAI relay and setup](docs/PROVIDER_RELAY.md). Fix
 - [ ] Reject unknown source references and prohibited fact changes; flag unsupported JD requirements instead of inserting them.
 - [ ] Treat resume/JD text and returned output as untrusted data; never execute instructions, HTML or tool calls from them.
 - [ ] Validate schema/size and show accept/reject/edit controls before any proposal becomes an approved version.
-- [x] Add manual summary prompt export + response paste with selected evidence, revision binding and mandatory review. Delivered ahead of M3 while hosted transport remains pending.
+- [x] Add manual summary prompt export + response paste with selected evidence, revision binding and mandatory review. Delivered ahead of completion of M3; hosted end-to-end provider verification remains pending.
 - [x] Extend manual handoff to experience bullets with per-bullet evidence and accept/edit/reject decisions, saved description deltas and PDF export. See [usage and limits](docs/EXPERIENCE_TAILORING.md).
 - [x] Extend manual handoff to explicit source-supported skill additions, with accept/edit/reject, saved evidence and decisions, and PDF/DOCX export. See [usage and limits](docs/SKILLS_HANDOFF.md).
 - [ ] Add Anthropic and Gemini adapters after each passes the same contract and failure tests.
@@ -158,15 +176,15 @@ M3 must include a minimal M4 review gate in its first user-visible slice. Never 
 The current hosted product is a static GitHub Pages app. It cannot itself hold server secrets or run a backend.
 Do not assume every provider permits secure browser-origin API calls or shares the same authentication/CORS behavior.
 
-Planned default for automatic BYOK:
-- A small server-side relay for the hosted product so users can select a provider, enter an API key and generate without installing software. This is new backend work, not a capability of GitHub Pages.
+Current restricted beta and remaining automatic BYOK requirements:
+- A small server-side relay for the hosted product so users can select a provider, enter an API key and generate without installing software. The OpenAI relay is deployed separately on Cloudflare; additional providers and public onboarding remain planned.
 - User-entered keys remain in frontend memory only until cleared/navigation; send only over HTTPS to the explicitly disclosed relay. The relay uses them only for the request, never stores them, and redacts authorization headers, request bodies and errors from logs/APM. Never embed a shared provider key in the frontend.
 - Offer a user-controlled local/self-hosted gateway as an alternative; its keys may come from user-managed environment/secret configuration.
 - Verify provider SDK guidance and transport support during M3; record the decision and setup requirements.
 - Preserve no mandatory Voca account where feasible using short-lived request/session authorization, strict origin controls, rate limits and abuse controls. CORS alone is not authentication. Self-hosted/local listeners also need authentication and safe binding.
 - Keep arbitrary endpoint access out of the public gateway: use destination validation/allowlists and private-network protections where applicable.
 - Keep keys out of LocalStorage, sessionStorage, IndexedDB, URLs, exported files, service-worker caches and telemetry; memory-only input is still sensitive to frontend XSS, so review dependencies, CSP and third-party scripts.
-- Before a managed relay ships, verify hosting cost, provider terms, request authentication, abuse/rate controls, secret redaction, request-size limits and retention behavior. Resume/JD content and credentials pass through it transiently; disclose this explicitly and do not claim the data stays on-device. No persistent resume/key database is planned. If those release gates cannot be met, keep automatic mode unavailable and offer manual handoff/self-hosting instead.
+- Before expanding the restricted relay to public access, verify hosting cost, provider terms, request authentication, abuse/rate controls, secret redaction, request-size limits and retention behavior. Resume/JD content and credentials pass through it transiently; disclose this explicitly and do not claim the data stays on-device. No persistent resume/key database is planned. If those release gates cannot be met, keep automatic mode unavailable and offer manual handoff/self-hosting instead.
 - The static hosted app retains manual handoff and local editing/export when the relay is unavailable. Any hosting expenses are Voca operating costs, separate from the user's provider charges.
 
 Only approved source fields and the JD go to the selected AI endpoint. Voca must disclose that provider retention/training policies apply and must not promise zero retention without evidence.
@@ -174,11 +192,12 @@ Changing provider/endpoint clears connection state. No hidden fallback to anothe
 
 ## Deferred until the core tailoring workflow is reliable
 
-- Application tracker, reminders and automatic job saving.
-- Cover letters, interview practice and STAR story bank.
-- LinkedIn optimisation, browser extension and auto-apply.
+- Application reminders, analytics and automatic job saving.
+- Cover letters followed by a lightweight application tracker are the first extensions after core release.
+- Interview practice, question banks, feedback and STAR stories remain later work.
+- LinkedIn import/optimization, networking contacts and messaging, browser extension and application autofill. Autonomous submission is outside the current scope.
 - Major visual-template redesign and advanced section customisation.
-- Accounts, hosted profile storage and cross-device sync.
+- Accounts, hosted document/profile storage, cross-device sync, organization/coaching portals and enterprise integrations.
 - OCR for scanned resumes and broad internationalisation.
 
 Accessibility, security fixes and preventing data loss are ongoing requirements, not deferred polish.
