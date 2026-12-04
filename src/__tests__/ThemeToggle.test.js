@@ -1,44 +1,18 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import Header from '../components/layout/Header';
+import { render, act } from '@testing-library/react';
+import useTheme from '../hooks/useTheme';
 
-describe('Theme toggle', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    document.documentElement.classList.remove('dark');
-    // Ensure system preference is light for predictable tests
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      value: jest.fn().mockImplementation(query => ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: jest.fn(),
-        removeListener: jest.fn(),
-        addEventListener: jest.fn(),
-        removeEventListener: jest.fn(),
-        dispatchEvent: jest.fn(),
-      })),
-    });
-  });
-
-  test('toggles dark class on documentElement and saves to localStorage', () => {
-    render(<Header />);
-
-    const button = screen.getByRole('button', { name: /toggle theme/i });
-    expect(button).toBeInTheDocument();
-
-    // initial should be light
-    expect(document.documentElement.classList.contains('dark')).toBe(false);
-
-    // click to enable dark
-    fireEvent.click(button);
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
-    expect(localStorage.getItem('work-exp-theme')).toBe('dark');
-
-    // click to disable
-    fireEvent.click(button);
-    expect(document.documentElement.classList.contains('dark')).toBe(false);
-    expect(localStorage.getItem('work-exp-theme')).toBe('light');
-  });
+test('follows system appearance live and removes its listener on unmount', () => {
+  let changed;
+  const media = { matches: true, addEventListener: jest.fn((_, cb) => { changed = cb; }), removeEventListener: jest.fn() };
+  window.matchMedia = jest.fn(() => media);
+  localStorage.setItem('work-exp-theme', 'light');
+  function Theme() { useTheme(); return null; }
+  const { unmount } = render(<Theme />);
+  expect(document.documentElement).toHaveClass('dark');
+  act(() => { media.matches = false; changed(); });
+  expect(document.documentElement).not.toHaveClass('dark');
+  expect(document.documentElement.style.colorScheme).toBe('light');
+  unmount();
+  expect(media.removeEventListener).toHaveBeenCalledWith('change', changed);
 });

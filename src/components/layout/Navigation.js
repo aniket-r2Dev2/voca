@@ -1,25 +1,38 @@
-import React from 'react';
-import { Briefcase, Pencil, FileSearch, FileText } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { LayoutDashboard, UserRound, FileText, ScanText, BriefcaseBusiness, MessagesSquare, Settings, Menu, X, ShieldCheck } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
-const Navigation = () => {
-  const location = useLocation();
-  const isActive = (path) => location.pathname === path;
-  const linkClass = (path) => `flex items-center space-x-2 px-3 sm:px-4 py-2 rounded-lg font-medium transition-all duration-200 ${isActive(path) ? 'bg-linkedin-50 dark:bg-linkedin-900 text-linkedin-700 dark:text-linkedin-200' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700'}`;
-
-  return (
-    <nav className="bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50 shadow-sm">
-      <div className="container mx-auto px-4"><div className="flex items-center justify-between h-16 gap-2">
-        <Link to="/" className="flex items-center space-x-2 text-linkedin-600 hover:text-linkedin-700 transition-colors shrink-0"><Briefcase className="w-6 h-6" /><span className="font-bold text-lg hidden sm:inline">Voca</span><span className="font-bold text-lg sm:hidden">Voca</span></Link>
-        <div className="flex space-x-1 overflow-x-auto">
-          <Link to="/tailor" aria-label="Tailor my resume" className={linkClass('/tailor')}><Pencil className="w-4 h-4" /><span className="hidden sm:inline">Tailor</span></Link>
-          <Link to="/experiences" aria-label="Experiences" className={linkClass('/experiences')}><Briefcase className="w-4 h-4" /><span className="hidden sm:inline">Experiences</span></Link>
-          <Link to="/resume" aria-label="Resume" className={linkClass('/resume')}><FileText className="w-4 h-4" /><span className="hidden sm:inline">Resume</span></Link>
-          <Link to="/job-match" aria-label="Job Match" className={linkClass('/job-match')}><FileSearch className="w-4 h-4" /><span className="hidden sm:inline">Job Match</span></Link>
-        </div>
-      </div></div>
-    </nav>
-  );
-};
-
-export default Navigation;
+const links = [
+  ['/', 'Overview', LayoutDashboard], ['/profile', 'Career profile', UserRound],
+  ['/resume', 'Resumes', FileText], ['/job-match', 'Job analysis', ScanText],
+  ['/applications', 'Applications', BriefcaseBusiness], ['/interviews', 'Interview prep', MessagesSquare],
+];
+export default function Navigation({ open, setOpen }) {
+  const { pathname } = useLocation();
+  useEffect(() => { setOpen(false); }, [pathname, setOpen]);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 760px)');
+    const closeOnDesktop = () => { if (!media.matches) setOpen(false); };
+    media.addEventListener('change', closeOnDesktop);
+    return () => media.removeEventListener('change', closeOnDesktop);
+  }, [setOpen]);
+  const active = path => path === '/' ? pathname === '/' : path === '/profile' ? ['/profile', '/experiences'].includes(pathname) : path === '/resume' ? ['/resume', '/tailor'].includes(pathname) : pathname === path;
+  return <>
+    <a href="#workspace-content" onClick={event => { event.preventDefault(); document.getElementById('workspace-content')?.focus(); }} className="skip-link">Skip to content</a>
+    <header className="mobile-header">
+      <Link className="brand" to="/"><span className="brand-mark" aria-hidden="true">v</span>voca<span className="brand-dot">.</span></Link>
+      <button className="icon-button" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open} aria-controls="career-navigation" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+    </header>
+    <aside className={`sidebar ${open ? 'sidebar-open' : ''}`} id="career-navigation" onKeyDown={e => { if (e.key === 'Escape') { setOpen(false); document.querySelector('[aria-controls="career-navigation"]')?.focus(); } }}>
+      <Link className="brand desktop-brand" to="/" aria-label="Voca overview"><span className="brand-mark" aria-hidden="true">v</span>voca<span className="brand-dot">.</span></Link>
+      <p className="nav-caption">YOUR WORKSPACE</p>
+      <nav aria-label="Career workspace">
+        {links.map(([path, label, Icon]) => <Link key={path} to={path} aria-current={active(path) ? 'page' : undefined} className={`nav-item ${active(path) ? 'selected' : ''}`}><Icon size={19} aria-hidden="true" />{label}</Link>)}
+      </nav>
+      <div className="sidebar-bottom">
+        <Link to="/settings" aria-current={active('/settings') ? 'page' : undefined} className={`nav-item ${active('/settings') ? 'selected' : ''}`}><Settings size={19} aria-hidden="true" />Settings & data</Link>
+        <div className="local-note"><ShieldCheck size={18} aria-hidden="true" /><span>Your workspace, on this device.<small>No account required.</small></span></div>
+      </div>
+    </aside>
+  </>;
+}

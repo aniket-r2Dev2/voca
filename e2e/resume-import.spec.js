@@ -15,7 +15,7 @@ const stored = (page) =>
 test.beforeEach(async ({ page }) => {
   await page.goto("./#/resume");
   await expect(
-    page.getByRole("heading", { name: "Resume Builder" }),
+    page.getByRole("heading", { name: "A resume that feels like you." }),
   ).toBeVisible();
 });
 

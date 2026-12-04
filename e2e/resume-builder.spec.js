@@ -19,12 +19,12 @@ async function openResume(page) {
   expect(response).not.toBeNull();
   expect(response.status()).toBeLessThan(400);
 
-  await expect(page.getByRole('heading', { name: 'Resume Builder' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'A resume that feels like you.' })).toBeVisible();
   expect(pageErrors, pageErrors.map((error) => error.stack || error.message).join('\n')).toHaveLength(0);
 
   await page.evaluate(() => localStorage.clear());
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { name: 'Resume Builder' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'A resume that feels like you.' })).toBeVisible();
 }
 
 async function addProfile(page) {
@@ -149,14 +149,15 @@ test.describe('Resume Builder browser regression', () => {
   test('desktop dark mode keeps the builder readable and within viewport', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium-desktop', 'Desktop-only workflow');
     await page.evaluate(() => document.documentElement.classList.add('dark'));
-    await expect(page.getByRole('heading', { name: 'Resume Builder' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'A resume that feels like you.' })).toBeVisible();
     expect(await assertNoHorizontalOverflow(page)).toBeTruthy();
     await page.screenshot({ path: testInfo.outputPath('resume-desktop-dark.png'), fullPage: true });
   });
 
   test('mobile layout has no horizontal overflow and exposes all key controls', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium-mobile', 'Mobile-only workflow');
-    await expect(page.getByRole('heading', { name: 'Resume Builder' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'A resume that feels like you.' })).toBeVisible();
+    await page.goto('./#/resume');
     await expect(page.getByRole('button', { name: 'Add Profile Info', exact: true }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /^Classic/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Modern/ })).toBeVisible();
@@ -198,6 +199,7 @@ test.describe('Resume Builder browser regression', () => {
     test.skip(testInfo.project.name !== 'chromium-desktop', 'Desktop-only backup workflow');
     await addProfile(page);
 
+    await page.goto('./#/settings');
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download Full Backup' }).click();
     const download = await downloadPromise;
@@ -206,11 +208,13 @@ test.describe('Resume Builder browser regression', () => {
     const backup = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
     expect(backup.careerProfile.profile.fullName).toBe(profile.fullName);
 
+    await page.goto('./#/resume');
     await page.getByRole('button', { name: 'Edit Profile' }).click();
     await page.getByLabel('Full Name').fill('Temporarily Changed');
     await page.getByRole('button', { name: 'Save Profile' }).click();
     await expect(preview(page).getByText('Temporarily Changed')).toBeVisible();
 
+    await page.goto('./#/settings');
     const restoreInput = page.getByLabel('Choose Voca backup file');
     await restoreInput.setInputFiles({
       name: 'bad.json',
@@ -218,7 +222,7 @@ test.describe('Resume Builder browser regression', () => {
       buffer: Buffer.from('{broken')
     });
     await expect(page.getByRole('alert')).toContainText('not valid JSON');
-    await expect(preview(page).getByText('Temporarily Changed')).toBeVisible();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('voca_career_profile_v1')).profile.fullName)).toBe('Temporarily Changed');
 
     await restoreInput.setInputFiles({
       name: 'backup.json',
@@ -228,6 +232,7 @@ test.describe('Resume Builder browser regression', () => {
     await expect(page.getByText('Review backup before replacing your data')).toBeVisible();
     page.once('dialog', (dialog) => dialog.accept());
     await page.getByRole('button', { name: 'Confirm Restore' }).click();
+    await page.goto('./#/resume');
     await expect(preview(page).getByText(profile.fullName)).toBeVisible();
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(preview(page).getByText(profile.fullName)).toBeVisible();
@@ -253,6 +258,7 @@ test.describe('Resume Builder browser regression', () => {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(preview(page).getByText('Private Person')).toBeVisible();
 
+    await page.goto('./#/settings');
     page.once('dialog', (dialog) => dialog.accept());
     const reloaded = page.waitForEvent('load');
     await page.getByRole('button', { name: 'Clear All Voca Data' }).click();
@@ -270,6 +276,7 @@ test.describe('Resume Builder browser regression', () => {
     }));
     expect(saved.keys).toEqual([null, null, null, null, null]);
     expect(saved.unrelated).toBe('keep');
+    await page.goto('./#/resume');
     await expect(page.getByRole('button', { name: 'Add Profile Info', exact: true }).first()).toBeVisible();
     await page.reload({ waitUntil: 'domcontentloaded' });
     expect(await page.evaluate(() => localStorage.getItem('voca_career_profile_v1'))).toBeNull();
@@ -278,8 +285,10 @@ test.describe('Resume Builder browser regression', () => {
   test('canceling full deletion preserves the existing profile', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium-desktop', 'Desktop-only destructive privacy test');
     await addProfile(page);
+    await page.goto('./#/settings');
     page.once('dialog', (dialog) => dialog.dismiss());
     await page.getByRole('button', { name: 'Clear All Voca Data' }).click();
+    await page.goto('./#/resume');
     await expect(preview(page).getByText(profile.fullName)).toBeVisible();
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('voca_career_profile_v1')).profile.fullName)).toBe(profile.fullName);
   });

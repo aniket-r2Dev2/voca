@@ -6,6 +6,20 @@ A free, privacy-conscious career workspace for organising experience, building a
 
 The project is intentionally **free, open-source, account-free and local-first**. The new Job Match feature uses a transparent rule-based engine that runs entirely in the browser — no OpenAI API, paid AI provider, backend, account, API key, or usage quota is required.
 
+## Career workspace
+
+- **Overview:** your saved resumes, application activity, and practical next steps.
+- **Career profile:** personal details, work experience, education, certifications and projects.
+- **Resumes:** build and export a master resume, or review a separate version tailored to a job.
+- **Job analysis:** local keyword comparison, with a direct handoff of the JD into tailoring. Coverage is not an ATS score or hiring prediction.
+- **Applications:** add/edit/delete opportunities, filter by status, record dates and next steps, and associate saved resumes. No automatic applications or reminder delivery.
+- **Interview prep:** save STAR stories, associate them with an application, and practice with general prompts. No recording or automated scoring.
+- **Settings & data:** full JSON backup, previewed restore and local deletion. Applications and interview stories are included; older backups remain supported.
+
+The layout uses shared teal/slate design tokens, a desktop sidebar and a labeled mobile menu. Appearance follows system light/dark preferences, including live changes. Keyboard skip navigation, visible focus, reduced-motion support and route-level loading are included. Existing saved profiles and draft records remain compatible. New application and interview data is excluded from resume source snapshots and AI handoff payloads.
+
+The workspace is stored on this device, not synced across browsers. Save a backup before clearing browser data. Optional AI features still require reviewing the exact shared payload; automatic generation remains a restricted OpenAI summary beta, while manual chat handoff is available.
+
 ## ✨ Features
 
 ### 📊 Experience Management
@@ -30,7 +44,7 @@ The project is intentionally **free, open-source, account-free and local-first**
 - Template switching
 - Dark mode and responsive layouts
 
-### 🎯 Job Match — NEW
+### 🎯 Job analysis
 Paste a complete job description and compare it with the career information stored in the app.
 
 The matcher reports:

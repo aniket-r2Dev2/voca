@@ -1,5 +1,7 @@
+import { Link } from 'react-router-dom';
+import PageHeading from '../components/layout/PageHeading';
 import React, { useMemo } from 'react';
-import { AlertCircle, CheckCircle2, ClipboardCheck, FileSearch, Lightbulb, RefreshCw, Target, Trash2, XCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ClipboardCheck, Lightbulb, RefreshCw, Target, Trash2, XCircle } from 'lucide-react';
 import Button from '../components/common/Button';
 import useProfile from '../hooks/useProfile';
 import useExperience from '../hooks/useExperience';
@@ -12,7 +14,7 @@ const ScoreCard = ({ score }) => (
     <div className="w-28 h-28 rounded-full border-8 border-linkedin-100 dark:border-linkedin-900/40 flex items-center justify-center shrink-0">
       <div className="text-center"><div className="text-3xl font-bold text-linkedin-600">{score}%</div><div className="text-xs text-gray-500">match</div></div>
     </div>
-    <div><p className="text-sm text-gray-500 dark:text-gray-400">Overall fit</p><h2 className="text-2xl font-bold text-gray-900 dark:text-white">{getMatchLabel(score)}</h2><p className="text-sm text-gray-600 dark:text-gray-300 mt-1">Based only on information saved in your profile.</p></div>
+    <div><p className="text-sm text-gray-500 dark:text-gray-400">Profile keyword coverage</p><h2 className="text-2xl font-bold text-gray-900 dark:text-white">{getMatchLabel(score)}</h2><p className="text-sm text-gray-600 dark:text-gray-300 mt-1">Based only on information saved in your profile.</p></div>
   </div>
 );
 
@@ -31,18 +33,14 @@ const JobMatch = () => {
   const handleAnalyze = () => analyze();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 py-12 px-4">
+    <div className="career-page">
       <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-linkedin-600 rounded-full mb-4"><FileSearch className="w-8 h-8 text-white" /></div>
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-white mb-2">Job Match</h1>
-          <p className="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">Paste a job description to compare it with your saved career profile. Everything runs locally in your browser — no API key, account, or paid service required.</p>
-        </div>
+        <PageHeading title="Understand the opportunity." eyebrow="JOB ANALYSIS">Compare a job description with your saved profile. Local keyword coverage highlights useful gaps; it is not an ATS score or a prediction of hiring outcomes.</PageHeading>
 
         <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 p-6 mb-8">
           <div className="flex items-center justify-between gap-4 mb-4"><div><h2 className="text-xl font-bold text-gray-900 dark:text-white">Job description</h2><p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Use the complete JD for the most useful comparison.</p></div><div className="hidden sm:flex items-center gap-2 text-xs text-gray-500"><ClipboardCheck className="w-4 h-4" />Runs offline</div></div>
           <textarea aria-label="Job description" value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} rows={12} className="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-xl bg-white dark:bg-slate-700 text-gray-800 dark:text-gray-100 focus:ring-2 focus:ring-linkedin-500 focus:border-linkedin-500" placeholder="Paste the job description here...\n\nExample:\nSenior Software Engineer\nRequired: Java, Spring Boot, AWS, Kubernetes\nNice to have: Kafka, Terraform" />
-          <div className="flex flex-wrap gap-3 mt-4"><Button onClick={handleAnalyze} disabled={!jobDescription.trim()}><Target className="w-4 h-4 mr-2" />Analyze Match</Button><Button onClick={clear} variant="secondary" disabled={!jobDescription && !analysis}><Trash2 className="w-4 h-4 mr-2" />Clear</Button></div>
+          <div className="flex flex-wrap gap-3 mt-4"><Button onClick={handleAnalyze} disabled={!jobDescription.trim()}><Target className="w-4 h-4 mr-2" />Analyze Match</Button><Button onClick={clear} variant="secondary" disabled={!jobDescription && !analysis}><Trash2 className="w-4 h-4 mr-2" />Clear</Button>{jobDescription.trim() && <Link className="secondary-button" to="/tailor" state={{ jobDescription }}>Tailor for this role</Link>}</div>
         </div>
 
         {!analysis && <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 p-8 text-center"><Lightbulb className="w-12 h-12 mx-auto text-linkedin-500 mb-3" /><h3 className="text-xl font-bold text-gray-900 dark:text-white">Ready when you are</h3><p className="text-gray-600 dark:text-gray-300 mt-2">Your job description stays in this browser. The matcher uses a transparent, rule-based keyword engine so it remains completely free.</p></div>}

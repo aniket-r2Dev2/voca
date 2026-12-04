@@ -8,16 +8,16 @@ module.exports = {
       extend: {
         colors: {
           linkedin: {
-            50: '#EFF6FF',
-            100: '#DBEEFF',
-            200: '#BFE0FF',
-            300: '#8FC8FF',
-            400: '#49A8FF',
-            500: '#0A66C2', // primary LinkedIn blue
-            600: '#095BB0',
-            700: '#084691',
-            800: '#06366E',
-            900: '#04264B'
+            50: '#f0fdfa',
+            100: '#ccfbf1',
+            200: '#99f6e4',
+            300: '#5eead4',
+            400: '#2dd4bf',
+            500: '#0f766e', // primary LinkedIn blue
+            600: '#0f766e',
+            700: '#115e59',
+            800: '#134e4a',
+            900: '#123b39'
           }
         }
       },

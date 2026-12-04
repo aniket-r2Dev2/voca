@@ -1,3 +1,4 @@
+import { validWorkspace } from './careerWorkspace';
 import { CAREER_PROFILE_STORAGE_KEY, isCareerProfile } from './careerProfile';
 
 import { validDrafts } from './tailorDrafts';
@@ -14,6 +15,7 @@ const validateRecord = (profile) => {
     throw new Error('This backup contains an unsupported or invalid career profile.');
   }
   if (!validDrafts(profile.tailorDrafts)) throw new Error('The backup contains invalid saved drafts.');
+  if (!validWorkspace(profile)) throw new Error('The backup contains invalid applications or interview stories.');
   return profile;
 };
 

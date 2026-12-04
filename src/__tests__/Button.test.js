@@ -18,7 +18,7 @@ describe('Button', () => {
   it('applies the primary variant by default', () => {
     render(<Button>Primary</Button>);
     const btn = screen.getByText('Primary');
-    expect(btn.className).toMatch(/bg-gradient-to-r/);
+    expect(btn.className).toMatch(/bg-linkedin-700/);
   });
 
   it('applies the secondary variant', () => {
