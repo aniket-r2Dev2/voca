@@ -28,13 +28,13 @@ export default function ImportSectionReview({ review, onChange, onConfirm, onCan
     <p>Check section assignments, role/company boundaries, dates and reading order, especially for columns and tables. Blank fields are not inferred. Changes here affect only this source copy.</p>
     <details><summary>Original extracted text</summary><pre className="whitespace-pre-wrap break-words text-sm">{review.originalText}</pre></details>
     <fieldset className="space-y-3"><legend className="font-semibold">Profile</legend>
-      {Object.entries(labels).map(([key, label]) => <label key={key} className="block">{label}<textarea className={field} rows={key === 'summary' ? 4 : 1} value={review.draft.profile[key]} onChange={e => update({ ...review.draft, profile: { ...review.draft.profile, [key]: e.target.value } })} /></label>)}
+      {Object.entries(labels).map(([key, label]) => <label key={key} className="block">{label}<textarea aria-label={label} className={field} rows={key === 'summary' ? 4 : 1} value={review.draft.profile[key]} onChange={e => update({ ...review.draft, profile: { ...review.draft.profile, [key]: e.target.value } })} /></label>)}
     </fieldset>
     {Object.entries(importCollections).map(([key, config]) => <section key={key} aria-label={config.label} className="space-y-3 border-t pt-3">
       <h3 className="font-semibold">{config.label}</h3>
       {review.draft[key].map((entry, index) => <fieldset key={entry.id} className="space-y-2 rounded border p-3">
         <legend>{config.label} {index + 1}</legend>
-        {Object.entries(config.fields).map(([name, label]) => <label className="block" key={name}>{label}<textarea className={field} rows={name === 'description' ? 4 : 1} value={entry[name] || ''} onChange={e => changeEntry(key, index, name, e.target.value)} /></label>)}
+        {Object.entries(config.fields).map(([name, label]) => <label className="block" key={name}>{label}<textarea aria-label={label} className={field} rows={name === 'description' ? 4 : 1} value={entry[name] || ''} onChange={e => changeEntry(key, index, name, e.target.value)} /></label>)}
         <div className="flex flex-wrap gap-3">
           <button type="button" disabled={index === 0} onClick={() => move(key, index, -1)}>Move up</button>
           <button type="button" disabled={index === review.draft[key].length - 1} onClick={() => move(key, index, 1)}>Move down</button>
