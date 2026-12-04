@@ -156,7 +156,7 @@ When a JD contains no recognized keywords, the analyzer does not penalize the us
 - **Backup and restore:** Open Resume and select **Download Full Backup** or **Restore a Voca JSON backup**. Restores require an explicit preview and confirmation.
 - **Job Match runs locally:** Job descriptions and analysis remain in LocalStorage; no remote AI provider or paid API is required.
 - **Shared browser caution:** LocalStorage is not encrypted and does not automatically sync across browsers or devices. Clearing browser storage can erase your data. Download a backup before switching devices or clearing your browser.
-- **Optional future AI:** No API key stored by default; sending profile data to external providers must be opt-in and disclosed before every request.
+- **Optional AI:** No API key stored by default; sending profile data to external providers must be opt-in and disclosed before every request.
 
 Read [Security and Privacy](docs/SECURITY_AND_PRIVACY.md) for the storage map and lifecycle policy. For vulnerability reports, follow [SECURITY.md](SECURITY.md).
 
@@ -280,7 +280,7 @@ PDF.js 6.5.438 (Apache-2.0) is pinned and built with Node 24. The build ships it
 
 Resume offers **Download Text PDF** with A4 or Letter paper. It builds searchable/copyable text directly from the career profile in a simple single-column layout, with wrapping, page breaks and page numbers. This layout is independent of the selected visual template. Processing is local, with no font download, server, login or new npm dependency.
 
-The initial text exporter supports Western European text using standard PDF fonts. Unsupported scripts/emoji produce an actionable error before download; saved data is unchanged. Use the existing **Download PDF** for visual templates and other scripts. Editable DOCX and broader script support remain future work. The exporter rejects content over 200,000 characters instead of truncating it. Dates are shown as provided, and unknown dates are not invented.
+The initial text exporter supports Western European text using standard PDF fonts. Unsupported scripts/emoji produce an actionable error before download; saved data is unchanged. Use the existing **Download PDF** for visual templates and other scripts. Editable DOCX is available; broader text-PDF script support remains future work. The exporter rejects content over 200,000 characters instead of truncating it. Dates are shown as provided, and unknown dates are not invented.
 
 Browser tests validate actual extracted PDF text and paper dimensions with Poppler (`pdftotext`, `pdfinfo`); install `poppler-utils` before running the browser suite locally. CI installs it automatically.
 
@@ -288,6 +288,14 @@ Browser tests validate actual extracted PDF text and paper dimensions with Poppl
 
 In a draft, select source passages under **Use your AI chat**, prepare and review the prompt, then copy it into your chosen chat service. Paste its JSON response back into Voca and inspect the suggested summary, reason and source evidence before accepting, editing or rejecting it. Save the draft to keep an accepted change.
 
-The prompt includes only selected summary/experience passages and the job description. Check those free-text fields for personal information before copying. The receiving chat service's policies and limits apply. Prompts and pasted responses are temporary; prepare a fresh prompt after leaving the page or changing the draft. Only the reviewed proposal is included when saving a draft. Automatic provider API access still requires the hosted transport work in M3.
+The prompt includes only selected summary/experience passages and the job description. Check those free-text fields for personal information before copying. The receiving chat service's policies and limits apply. Prompts and pasted responses are temporary; prepare a fresh prompt after leaving the page or changing the draft. Only the reviewed proposal is included when saving a draft. OpenAI summary generation is available through a token-protected hosted relay beta. Additional providers and public automatic access remain pending.
 
 The custom domain is `voca.heyaniket.com`, with a DNS-only CNAME to `aniket-r2dev2.github.io`. `public/CNAME` preserves it during deployments. Browser drafts belong to their original origin: export a backup on the old site before moving, then import it on the new domain.
+
+## Review imported resume sections
+
+Voca opens on **Tailor my resume**; the experience tracker remains available under **Experiences**. For pasted text or TXT/DOCX/PDF imports, enter a JD and select **Review draft** to inspect profile, experience, education, projects, certifications and skills before confirming the source. Edit fields, add entries, change entry order, or move incorrectly assigned entries to the unassigned area and assign them to another section.
+
+Explicit headings and pipe-separated role/company or degree/institution lines are mapped conservatively. Ambiguous entries and dates need manual correction; this is not automatic layout understanding or OCR. Unassigned text is included under **Additional information** in draft PDF/DOCX exports, never silently appended to the summary. Education and certification notes are included in these exports.
+
+The original extracted text remains visible during review and is retained in the confirmed source when you save a draft, including backups. It is not included in PDF/DOCX output or automatically sent to AI. Leaving section review returns to the input text and discards unsaved section corrections. The master profile is unchanged.

@@ -27,7 +27,10 @@ test('review multipage text, flag scanned pages and use the corrected resume', a
   await text.fill('Name: Alex\nBuilds backend tools.');
   await page.getByLabel('Job description').fill('Build backend tools');
   await page.getByRole('button', { name: 'Review draft' }).click();
-  await expect(page.getByLabel('Edit draft summary')).toHaveValue('Builds backend tools.');
+  await page.getByRole('button', { name: 'Confirm source and continue' }).click();
+  await expect(page.getByLabel('Edit draft summary')).toHaveValue('');
+  await expect(page.getByText('Additional information', { exact: true }).last()).toBeVisible();
+  await expect(page.getByText('Builds backend tools.', { exact: true }).last()).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('voca_career_profile_v1'))).toBeNull();
 });
 

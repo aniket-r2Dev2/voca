@@ -6,6 +6,7 @@ async function prepare(page) {
   await page.getByLabel('Job description').fill('Java services required\nKubernetes preferred');
   await page.getByLabel('Role (optional)').fill('Evidence review');
   await page.getByRole('button', { name:'Review draft',exact:true }).click();
+  await page.getByRole('button', { name: 'Confirm source and continue' }).click();
   return page.getByRole('region',{name:'Job requirements and evidence'});
 }
 async function add(section, quote) {

@@ -6,6 +6,7 @@ async function prepare(page) {
  await page.getByLabel('Job description').fill('Java REST SQL Kubernetes');
  await page.getByLabel('Role (optional)').fill('Skills review');
  await page.getByRole('button',{name:'Review draft',exact:true}).click();
+  await page.getByRole('button', { name: 'Confirm source and continue' }).click();
  const section=page.getByRole('region',{name:'Skills tailoring'});
  await section.getByRole('checkbox').first().check();
  await section.getByRole('button',{name:'Prepare skills prompt'}).click();

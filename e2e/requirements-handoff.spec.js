@@ -4,6 +4,7 @@ async function prepare(page){
  await page.getByLabel('Resume text').fill('Name: Alex\nEmail: private@example.com\nSummary\nPRIVATE RESUME Java experience');
  await page.getByLabel('Job description').fill('Java required\nSQL required\nREST preferred\nNo degree required');await page.getByLabel('Role (optional)').fill('Requirements extraction');
  await page.getByRole('button',{name:'Review draft',exact:true}).click();
+  await page.getByRole('button', { name: 'Confirm source and continue' }).click();
  const map=page.getByRole('region',{name:'Job requirements and evidence'});
  await map.getByLabel('Exact requirement quote').fill('Java required');await map.getByRole('button',{name:'Add requirement',exact:true}).click();
  const existing=map.getByRole('article',{name:'Requirement 1',exact:true});await existing.getByLabel('Link original resume evidence').selectOption({label:'Summary: PRIVATE RESUME Java experience'});await existing.getByLabel('Evidence assessment').selectOption('supported');await existing.getByLabel('Review note (optional)').fill('PRIVATE NOTE');

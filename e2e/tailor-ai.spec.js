@@ -7,6 +7,7 @@ test('manual AI handoff reviews only selected source text and requires acceptanc
   await page.getByLabel('Job description').fill('Build identity services');
   await page.getByLabel('Role (optional)').fill('Backend engineer');
   await page.getByRole('button', { name: 'Review draft' }).click();
+  await page.getByRole('button', { name: 'Confirm source and continue' }).click();
   await page.getByRole('checkbox', { name: /Original summary/ }).check();
   await page.getByRole('button', { name: 'Prepare AI prompt' }).click();
   const prompt = await page.getByLabel('Prompt to share').inputValue();

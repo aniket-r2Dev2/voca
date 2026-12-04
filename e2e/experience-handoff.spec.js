@@ -7,6 +7,7 @@ async function prepare(page) {
   await page.getByLabel('Job description').fill('Build reliable identity services and tests.');
   await page.getByLabel('Role (optional)').fill('Platform engineer');
   await page.getByRole('button', { name: 'Review draft' }).click();
+  await page.getByRole('button', { name: 'Confirm source and continue' }).click();
   const section = page.getByRole('region', { name: 'Experience bullet tailoring' });
   const checks = section.getByRole('checkbox');
   await expect(checks).toHaveCount(3);

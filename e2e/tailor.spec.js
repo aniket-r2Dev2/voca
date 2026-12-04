@@ -11,6 +11,7 @@ test('review a job-specific resume and export without writing to the master prof
   await page.getByLabel('Job description').fill('Build developer tools');
   await page.getByLabel('Role (optional)').fill('Engineer');
   await review.click();
+  await page.getByRole('button', { name: 'Confirm source and continue' }).click();
   await expect(page.getByRole('heading', { name: 'Engineer' })).toBeVisible();
   await page.getByLabel('Edit draft summary').fill('Builds developer tools.');
   await expect(page.getByText('Builds developer tools.', { exact: true }).last()).toBeVisible();
@@ -29,6 +30,7 @@ test('save, reopen and delete a draft after reloading', async ({ page }) => {
   await page.getByLabel('Role (optional)').fill('Backend Engineer');
   await page.getByLabel('Job description').fill('Build reliable services.');
   await page.getByRole('button', { name: 'Review draft' }).click();
+  await page.getByRole('button', { name: 'Confirm source and continue' }).click();
   await page.getByLabel('Edit draft summary').fill('Edited copy.');
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Draft saved on this device.' })).toBeVisible();
@@ -50,6 +52,7 @@ test('review a sample, save custom wording, and export only the approved summary
   await page.getByLabel('Resume text').fill('Name: Alex\nSummary\nBuilds software. Maintains identity services.');
   await page.getByLabel('Job description').fill('Maintain identity services.');
   await page.getByRole('button', { name: 'Review draft' }).click();
+  await page.getByRole('button', { name: 'Confirm source and continue' }).click();
   await page.getByRole('button', { name: 'Try sample suggestion' }).click();
   await expect(page.getByLabel('Edit draft summary')).toHaveValue('Builds software. Maintains identity services.');
   await page.getByRole('button', { name: 'Edit suggestion' }).click();
