@@ -1,31 +1,19 @@
 import { useEffect, useState } from 'react';
 
-const THEME_KEY = 'work-exp-theme';
-
-export const useTheme = () => {
-  const [isDark, setIsDark] = useState(() => {
-    try {
-      const saved = localStorage.getItem(THEME_KEY);
-      if (saved) return saved === 'dark';
-      // default to system preference
-      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    } catch (e) {
-      return false;
-    }
-  });
-
+// Appearance follows the OS live, without persisting an overriding preference.
+export default function useTheme() {
+  const [isDark, setIsDark] = useState(() => Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches));
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', isDark);
-    try {
-      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-    } catch (e) {
-      // ignore
-    }
-  }, [isDark]);
-
-  const toggle = () => setIsDark(prev => !prev);
-
-  return { isDark, toggle, setIsDark };
-};
-
-export default useTheme;
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const dark = Boolean(media?.matches);
+      setIsDark(dark);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    };
+    apply();
+    media?.addEventListener?.('change', apply);
+    return () => media?.removeEventListener?.('change', apply);
+  }, []);
+  return { isDark };
+}

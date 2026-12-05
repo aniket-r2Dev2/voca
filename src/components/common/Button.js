@@ -9,12 +9,12 @@ const Button = ({
   disabled = false,
   ...props 
 }) => {
-  const baseClasses = "font-semibold rounded-lg transition-all duration-200 transform hover:scale-105";
+  const baseClasses = "font-semibold rounded-lg transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed";
   
   const variants = {
-  primary: "bg-gradient-to-r from-linkedin-500 to-linkedin-600 text-white hover:from-linkedin-600 hover:to-linkedin-700 shadow-lg",
+  primary: "bg-linkedin-700 text-white hover:bg-linkedin-800",
   secondary: "border border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-slate-700 hover:bg-gray-50",
-  danger: "text-red-500 hover:bg-red-50"
+  danger: "text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950"
   };
 
   const sizes = {

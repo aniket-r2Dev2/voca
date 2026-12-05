@@ -1,15 +1,31 @@
-# Voca — Job-tailored Resume Roadmap
+# Voca — Career Platform Roadmap
 
-Updated: 2026-12-04. The first section-review slice is implemented; broader layout recognition remains incremental work. Milestone IDs remain stable; the priority order below governs new work.
+Updated: 2026-12-04. The career workspace foundation and first section-review slice are implemented; broader layout recognition remains incremental work. Milestone IDs remain stable; the priority order below governs new work.
 
-> Upload your resume. Paste the job description. Use your AI. Review the changes. Download your tailored resume.
+> Build your profile. Understand the role. Tailor your resume. Track the application. Prepare your stories.
 
 ## Product goal
 
 Voca helps a job seeker turn their existing experience into a resume tailored to a specific job, without inventing qualifications or overwriting their original.
-The immediate product is a focused resume-tailoring workflow. Application tracking, interview preparation and broad workspace features are deferred.
+The product is one career workspace spanning professional profiles, resumes, job analysis, application tracking and interview preparation. Resume tailoring remains the core document workflow; supporting tools must stay useful without AI or an account.
 
-## Core workflow
+## Career workspace foundation
+
+Implemented in the platform restructure:
+- Overview with real saved-data counts, next steps and recent application activity.
+- Career profile and work experience, resume builder and tailoring, job analysis, applications, interview prep, and settings in one responsive navigation system.
+- Shared teal/slate palette, consistent page headings, spacing, forms and buttons; system-driven light/dark appearance updates live.
+- Local application CRUD, search/status filters, dates, next-step notes and optional saved-resume associations. Dates are organizational fields, not notification scheduling.
+- Local STAR story CRUD, optional application associations and general interview practice prompts. No recording, AI scoring or mock-interview claims.
+- Full backups, validation and deletion include applications and stories. Resume-source snapshots exclude these unrelated records. Replacing a master resume preserves workspace records.
+- Route-level loading, keyboard skip/focus support, mobile disclosure navigation, reduced-motion support and responsive desktop/tablet/mobile layouts.
+- Job analysis can carry the current JD into tailoring without retyping.
+
+The overview is now the landing page. Existing hash routes and saved records remain supported. The master profile, job-specific resumes and application records have distinct purposes.
+
+Next platform increments: link individual saved drafts directly from application details; richer interview plans with role-specific questions and evidence; optional reminders with explicit permission; reviewed cover letters. Keep all new records covered by backup, restore, deletion, failure recovery and accessibility checks.
+
+## Core resume workflow
 
 1. Upload PDF, DOCX or TXT, or paste resume text.
 2. Review extraction and confirm a source resume.
@@ -56,7 +72,7 @@ Voca is live at https://voca.heyaniket.com with HTTPS enforced (#48). Source/JD 
 | Export | Visual PDF; selectable-text PDF and editable DOCX with A4/Letter; draft-specific downloads | Broader text-PDF script/font support and cross-editor DOCX verification |
 | Matching | Basic deterministic job matching; local JD quote checklist plus reviewed AI requirement extraction via manual handoff | Automatic provider transport and richer semantic analysis |
 | AI | Manual summary/experience-bullet/skills handoff; OpenAI relay/browser flow; restricted Cloudflare Workers beta deployed and wired into the frontend | Hosted provider generation, production CPU review and explicitly authorized provider smoke pending in #38; additional providers pending |
-| Data controls | JSON backup/restore and deletion include drafts, JDs and review decisions; credentials excluded | Preserve compatibility as review expands |
+| Data controls | JSON backup/restore and deletion include drafts, JDs, review decisions, applications and STAR stories; credentials excluded | Preserve compatibility as review expands |
 | Quality | Unit/build/desktop/mobile CI; Pages deployment smoke check | Import, AI failures, factual constraints and end-to-end tailored-output tests |
 
 Text PDF currently supports Western European text and explicitly rejects unsupported characters; visual PDF remains available.
@@ -73,7 +89,7 @@ These are planned deliverables, not shipped capabilities. M1 and the original M2
 | 3 | Unified comparison and quality report | Present original/proposed text, reasons, source evidence and unresolved requirements together. Keep job-requirement coverage separate from document-quality checks. |
 | 4 | Provider choice and accessible onboarding | Add Anthropic, then Gemini, using the same contract and failure tests. Resolve restricted relay access before advertising public automatic generation. Keep manual chat handoff available. |
 | 5 | Export confidence | Verify approved content, reading order, links, long sections and pagination in PDF/DOCX, including Word/Google Docs checks; broaden text-PDF fonts/scripts. |
-| 6 — After core release | Adjacent application tools | Start with reviewed cover letters using the source/JD, then a lightweight application tracker linked to saved drafts. Define separate acceptance criteria before implementation. |
+| 6 | Deeper career workflows | Extend the shipped application tracker and STAR story bank with direct resume reopening, role-specific preparation, and reviewed cover letters. Reminder delivery requires explicit permission and separate acceptance criteria. |
 
 Export correctness, accessibility, factual safeguards and failure recovery apply to every earlier priority; priority 5 is broader compatibility work, not permission to ship broken downloads.
 
@@ -81,7 +97,7 @@ Export correctness, accessibility, factual safeguards and failure recovery apply
 
 Implemented: a required local section review for Tailor imports, editable fields and entry ordering, explicit unassigned text, original extraction retained in saved sources/backups, and PDF/DOCX notes/Additional information output. Explicit headings and pipe-separated boundaries are recognized; ambiguous layouts and dates still require user correction. Broader automatic layout mapping remains open.
 
-- [x] Make **Tailor my resume** the primary landing journey while retaining access to existing tools and saved data.
+- [x] Make **Tailor my resume** a primary action from the career overview while retaining access to existing tools and saved data.
 - [x] After extraction, show editable sections and the original extracted text before confirming a source snapshot.
 - [x] Support correcting section assignment, role/company boundaries and ordering without replacing the master profile.
 - [x] Keep unrecognized content in an explicit unassigned area; never silently discard it or bury it in the professional summary.
@@ -195,8 +211,8 @@ Changing provider/endpoint clears connection state. No hidden fallback to anothe
 ## Deferred until the core tailoring workflow is reliable
 
 - Application reminders, analytics and automatic job saving.
-- Cover letters followed by a lightweight application tracker are the first extensions after core release.
-- Interview practice, question banks, feedback and STAR stories remain later work.
+- Reviewed cover letters and richer application workflows extend the shipped local tracker.
+- Role-specific question banks, AI feedback and mock interviews extend the shipped general prompts and local STAR story bank.
 - LinkedIn import/optimization, networking contacts and messaging, browser extension and application autofill. Autonomous submission is outside the current scope.
 - Major visual-template redesign and advanced section customisation.
 - Accounts, hosted document/profile storage, cross-device sync, organization/coaching portals and enterprise integrations.

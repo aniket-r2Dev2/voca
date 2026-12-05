@@ -13,10 +13,10 @@ const seedProfile = async (page) => {
 test.describe('Job Match browser regression', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('./#/job-match', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { name: 'Job Match' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Understand the opportunity.' })).toBeVisible();
     await seedProfile(page);
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { name: 'Job Match' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Understand the opportunity.' })).toBeVisible();
   });
 
   test('analyzes a JD and shows matched skills and gaps', async ({ page }, testInfo) => {

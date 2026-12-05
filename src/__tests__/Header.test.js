@@ -1,20 +1,11 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import Header from '../components/layout/Header';
 
-describe('Header', () => {
-  it('renders the main title', () => {
-    render(<Header />);
-    expect(screen.getByText(/work experience tracker/i)).toBeInTheDocument();
-  });
-
-  it('renders the subtitle', () => {
-    render(<Header />);
-    expect(screen.getByText(/track and showcase/i)).toBeInTheDocument();
-  });
-
-  it('renders the briefcase icon', () => {
-    render(<Header />);
-    expect(document.querySelector('svg')).toBeInTheDocument();
-  });
-}); 
+test('work experience is part of the career profile journey', () => {
+  render(<MemoryRouter><Header /></MemoryRouter>);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Experience worth building on.');
+  expect(screen.getByRole('link', { name: 'Profile & qualifications' })).toHaveAttribute('href', '/profile');
+  expect(screen.getByRole('link', { name: 'Work experience' })).toHaveAttribute('aria-current', 'page');
+});

@@ -1,3 +1,4 @@
+import { Link, useLocation } from 'react-router-dom';
 import ImportSectionReview from '../components/resume/ImportSectionReview';
 import { parseImportSections, confirmImportSections } from '../utils/importSections';
 import SkillOrder from '../components/resume/SkillOrder';
@@ -21,13 +22,14 @@ const button = 'rounded bg-linkedin-700 px-4 py-2 font-medium text-white disable
 
 
 export default function Tailor() {
+  const location = useLocation();
   const { careerProfile, write } = useCareerStore();
   const [mode, setMode] = useState('profile');
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
   const activeImport = useRef(null);
   useEffect(() => () => activeImport.current?.abort(), []);
-  const [job, setJob] = useState({ description: '', company: '', role: '' });
+  const [job, setJob] = useState(() => ({ description: typeof location.state?.jobDescription === 'string' ? location.state.jobDescription.slice(0, JD_LIMIT) : '', company: '', role: '' }));
   const [review, setReview] = useState(null);
   const [sectionReview, setSectionReview] = useState(null);
   const [error, setError] = useState('');
@@ -132,8 +134,10 @@ export default function Tailor() {
     }
   }
 
-  return <main className="mx-auto max-w-3xl space-y-5 p-5 text-gray-900 dark:text-gray-100">
-    <h1 className="text-3xl font-bold">Tailor my resume</h1>
+  return <div className="career-page tailor-page space-y-5">
+    <p className="eyebrow">RESUMES</p>
+    <h1 className="workspace-title">Tailor my resume</h1>
+    <nav className="page-tabs" aria-label="Resume tools"><Link to="/resume">Resume builder</Link><Link to="/tailor" aria-current="page">Tailor my resume</Link></nav>
     <p>Prepare a resume for one job. Choose Save draft to keep a copy and its job description in this browser.</p>
     {!storedDraftsValid && <p role="alert">Saved drafts could not be read. Restore a backup from the Resume page.</p>}
     {notice && <p role="status">{notice}</p>}
@@ -187,5 +191,5 @@ export default function Tailor() {
         <button className="underline" onClick={() => { setReview(null); setError(''); }}>{review.revision ? 'Back to saved drafts' : 'Discard draft and edit inputs'}</button>
       </div>
     </section>}
-  </main>;
+  </div>;
 }

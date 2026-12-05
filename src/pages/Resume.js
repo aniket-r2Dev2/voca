@@ -1,6 +1,8 @@
+import { Link } from 'react-router-dom';
+import PageHeading from '../components/layout/PageHeading';
 import DocxExport from '../components/resume/DocxExport';
 import React, { useRef, useState } from 'react';
-import { Download, Edit, Eye, FileText, Layout, Printer, Trash2 } from 'lucide-react';
+import { Download, Edit, Eye, Layout, Printer, Trash2 } from 'lucide-react';
 import { useReactToPrint } from 'react-to-print';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
@@ -25,7 +27,7 @@ const TEMPLATES = [
   { id: 'minimal', name: 'Minimal', description: 'Clean and simple', component: MinimalTemplate },
 ];
 
-const Resume = () => {
+const Resume = ({ dataOnly = false }) => {
   const { profile, updateProfile } = useProfile();
   const { careerProfile, restore } = useCareerStore();
   const [backupPreview, setBackupPreview] = useState(null);
@@ -129,7 +131,7 @@ const Resume = () => {
   const confirmCareerRestore = () => {
     if (!backupPreview) return;
     const name = backupPreview.profile.fullName || 'this career profile';
-    if (!window.confirm('Replace your current Voca career profile with the backup for ' + name + '? Your current profile and saved drafts will be replaced. This backup has ' + (backupPreview.tailorDrafts?.length ?? 0) + ' saved drafts.')) return;
+    if (!window.confirm('Replace your current Voca career profile with the backup for ' + name + '? Your current profile, saved drafts, applications and interview stories will be replaced. This backup has ' + (backupPreview.tailorDrafts?.length ?? 0) + ' saved drafts.')) return;
     if (restore(backupPreview)) {
       setBackupPreview(null);
       setBackupError('');
@@ -138,7 +140,7 @@ const Resume = () => {
 
   const handleClearAllVocaData = () => {
     const approved = window.confirm(
-      'Delete ALL Voca data saved in this browser? This removes your career profile, work history, resume sections, saved drafts, legacy backups and job matches. This cannot be undone. Download a full backup first if you need one.'
+      'Delete ALL Voca data saved in this browser? This removes your career profile, work history, resume sections, saved drafts, applications, interview stories, legacy backups and job matches. This cannot be undone. Download a full backup first if you need one.'
     );
     if (!approved) return;
 
@@ -153,9 +155,11 @@ const Resume = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 py-12 px-4">
+    <div className="career-page">
       <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-10"><div className="inline-flex items-center justify-center w-16 h-16 bg-linkedin-600 rounded-full mb-4"><FileText className="w-8 h-8 text-white" /></div><h1 className="text-4xl font-bold text-gray-800 dark:text-white mb-2">Resume Builder</h1><p className="text-gray-600 dark:text-gray-300">Build, preview and export a complete professional resume.</p></div>
+        <PageHeading title={dataOnly ? 'Your workspace. Your control.' : 'A resume that feels like you.'} eyebrow={dataOnly ? 'SETTINGS & DATA' : 'RESUMES'}>{dataOnly ? 'Back up, restore, or clear the career data saved on this device.' : 'Build from your career profile, choose a layout, and export when you’re ready.'}</PageHeading>
+        {!dataOnly && <nav className="page-tabs" aria-label="Resume tools"><Link to="/resume" aria-current="page">Resume builder</Link><Link to="/tailor">Tailor my resume</Link><Link to="/profile">Edit career profile</Link></nav>}
+        {!dataOnly && <>
         <div className="mb-8"><div className="flex items-center justify-center mb-4"><Layout className="w-5 h-5 text-gray-600 dark:text-gray-300 mr-2" /><h2 className="text-lg font-semibold text-gray-800 dark:text-white">Choose Template</h2></div><div className="flex flex-wrap justify-center gap-4">{TEMPLATES.map((template) => <button key={template.id} onClick={() => setSelectedTemplate(template.id)} className={`px-6 py-3 rounded-lg border-2 transition-all duration-200 ${selectedTemplate === template.id ? 'border-linkedin-600 bg-linkedin-50 dark:bg-linkedin-900/20 text-linkedin-700 dark:text-linkedin-400' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 text-gray-700 dark:text-gray-300 hover:border-linkedin-400'}`}><div className="font-semibold">{template.name}</div><div className="text-xs mt-1 opacity-75">{template.description}</div></button>)}</div></div>
 
         <div className="flex flex-wrap justify-center gap-4 mb-8">
@@ -181,9 +185,12 @@ const Resume = () => {
         {showProfileForm && <ProfileForm profile={profile} onUpdate={handleProfileUpdate} onCancel={() => setShowProfileForm(false)} />}
         {showSectionsForm && <ResumeSectionsForm education={education} certifications={certifications} projects={projects} onChange={(key, value) => updateSections({ [key]: value })} />}
 
+        </>}
+        {dataOnly && <>
+        <section className="panel mb-8"><h2>Appearance</h2><p>Light and dark modes follow your system preferences automatically.</p></section>
         <section aria-label="Career profile backup and restore" className="mb-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-slate-800">
           <h2 className="text-lg font-semibold text-gray-800 dark:text-white">Back up your career profile</h2>
-          <p className="mt-1 mb-4 text-sm text-gray-600 dark:text-gray-300">Download your career details, saved drafts and their job descriptions as JSON, or select a previous Voca backup to review before restoring. Everything stays in your browser.</p>
+          <p className="mt-1 mb-4 text-sm text-gray-600 dark:text-gray-300">Download your career details, saved drafts, applications and interview stories as JSON, or select a previous Voca backup to review before restoring. Keep the downloaded file somewhere safe; it contains personal career information.</p>
           <div className="flex flex-wrap items-center gap-4">
             <Button onClick={downloadCareerBackup} variant="secondary"><Download className="w-4 h-4 mr-2" />Download Full Backup</Button>
             <div>
@@ -196,7 +203,7 @@ const Resume = () => {
             <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-950">
               <h3 className="font-semibold text-amber-900 dark:text-amber-100">Review backup before replacing your data</h3>
               <p className="mt-1 text-sm text-amber-900 dark:text-amber-100">
-                {backupPreview.profile.fullName || 'Unnamed profile'} — {backupPreview.experiences.length} experiences, {backupPreview.education.length} education entries, {backupPreview.projects.length} projects, {backupPreview.tailorDrafts?.length ?? 0} saved drafts.
+                {backupPreview.profile.fullName || 'Unnamed profile'} — {backupPreview.experiences.length} experiences, {backupPreview.education.length} education entries, {backupPreview.projects.length} projects, {backupPreview.tailorDrafts?.length ?? 0} saved drafts, {backupPreview.applications?.length ?? 0} applications, and {backupPreview.interviewStories?.length ?? 0} interview stories.
               </p>
               <div className="mt-3 flex flex-wrap gap-3">
                 <Button onClick={confirmCareerRestore}>Confirm Restore</Button>
@@ -208,14 +215,17 @@ const Resume = () => {
 
         <section aria-label="Privacy and local data controls" className="mb-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-slate-800">
           <h2 className="text-lg font-semibold text-gray-800 dark:text-white">Your data stays yours</h2>
-          <p className="mt-1 mb-4 text-sm text-gray-600 dark:text-gray-300">No login or account is needed. Career details and job matches stay in this browser, not on a Voca server. Save a backup before clearing this device.</p>
+          <p className="mt-1 mb-4 text-sm text-gray-600 dark:text-gray-300">No login or account is needed. Your career workspace is stored in this browser. Optional AI features share only the payload you approve. Save a backup before clearing this device.</p>
           <Button variant="danger" onClick={handleClearAllVocaData}><Trash2 className="w-4 h-4 mr-2" />Clear All Voca Data</Button>
           <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">This also removes old migration records and saved job descriptions. Other websites and downloaded backup files are not affected.</p>
         </section>
 
+        </>}
+        {!dataOnly && <>
         <div data-testid="resume-preview" className="print:shadow-none bg-white dark:bg-slate-800 rounded-2xl shadow-2xl overflow-hidden"><TemplateComponent ref={resumeRef} profile={profile} experiences={experiences} education={education} certifications={certifications} projects={projects} /></div>
 
         {!hasProfile && !showProfileForm && <div className="text-center mt-12 p-8 bg-white dark:bg-slate-800 rounded-2xl shadow-xl"><Eye className="w-16 h-16 mx-auto text-gray-400 mb-4" /><h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">Get Started</h3><p className="text-gray-600 dark:text-gray-300 mb-6">Add your profile information to see your resume preview.</p><Button onClick={() => setShowProfileForm(true)}><Edit className="w-4 h-4 mr-2" />Add Profile Info</Button></div>}
+        </>}
       </div>
     </div>
   );

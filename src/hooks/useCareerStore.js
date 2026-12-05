@@ -65,8 +65,8 @@ const useCareerStore = () => {
       let replacement = candidate;
       if (preserveDrafts) {
         const raw = storage.getItem(CAREER_PROFILE_STORAGE_KEY);
-        const drafts = raw && JSON.parse(raw).tailorDrafts;
-        if (drafts) replacement = { ...candidate, tailorDrafts: drafts };
+        const current = raw && JSON.parse(raw);
+        if (current) replacement = { ...candidate, ...Object.fromEntries(['tailorDrafts', 'applications', 'interviewStories'].filter(key => current[key] !== undefined).map(key => [key, current[key]])) };
       }
       const saved = restoreCareerBackup(storage, replacement);
       setCareerProfile(saved);

@@ -15,7 +15,7 @@ async function file(kind) {
   return { name: 'resume.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from(await zip.close()) };
 }
 for (const kind of ['txt', 'pdf', 'docx']) test(`review ${kind} sections, correct source and preserve exported content`, async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./#/tailor');
   await expect(page.getByRole('heading', { name: 'Tailor my resume' })).toBeVisible();
   await page.getByLabel('Paste text or open a TXT, DOCX or PDF file').check();
   await page.getByLabel('Open TXT (1 MiB), DOCX or PDF (5 MiB)').setInputFiles(await file(kind));
@@ -60,6 +60,6 @@ test('unassigned text can be corrected, reassigned, and cancelled without saving
   await page.getByRole('button', { name: 'Back to resume inputs' }).click();
   await expect(page.getByLabel('Resume text')).toHaveValue(/Company and role need review/);
   expect(await page.evaluate(() => localStorage.getItem('voca_career_profile_v1'))).toBeNull();
-  await page.getByRole('link', { name: 'Experiences', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Work Experience Tracker' })).toBeVisible();
+  await page.goto('./#/experiences');
+  await expect(page.getByRole('heading', { name: 'Experience worth building on.' })).toBeVisible();
 });

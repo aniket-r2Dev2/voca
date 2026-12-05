@@ -10,7 +10,7 @@ import { validExperienceEdits, validExperienceProposals } from './experienceHand
 export const JD_LIMIT = 30000;
 
 export function sourceSnapshot(profile) {
-  const { tailorDrafts, ...source } = profile;
+  const { tailorDrafts, applications, interviewStories, ...source } = profile;
   return source;
 }
 

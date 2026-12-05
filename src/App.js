@@ -1,12 +1,31 @@
-import React, { useState } from 'react';
-import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { HashRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Navigation from './components/layout/Navigation';
-import Dashboard from './pages/Dashboard';
-import Tailor from './pages/Tailor';
-import Resume from './pages/Resume';
-import JobMatch from './pages/JobMatch';
 import { migrateLegacyCareerProfile } from './utils/careerProfile';
 import { hasStoredCareerData } from './utils/localDataPrivacy';
+import Overview from './pages/Overview';
+import useTheme from './hooks/useTheme';
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Tailor = lazy(() => import('./pages/Tailor'));
+const Resume = lazy(() => import('./pages/Resume'));
+const JobMatch = lazy(() => import('./pages/JobMatch'));
+
+const CareerProfile = lazy(() => import('./pages/CareerProfile'));
+const Applications = lazy(() => import('./pages/Applications'));
+const Interviews = lazy(() => import('./pages/Interviews'));
+
+function RouteFocus({ menuOpen }) {
+  const { pathname } = useLocation();
+  const previous = useRef(pathname);
+  useEffect(() => {
+    if (!menuOpen && previous.current !== pathname) {
+      document.getElementById('workspace-content')?.focus();
+      window.scrollTo(0, 0);
+      previous.current = pathname;
+    }
+  }, [pathname, menuOpen]);
+  return null;
+}
 
 const getBrowserStorage = () => {
   try {
@@ -17,6 +36,8 @@ const getBrowserStorage = () => {
 };
 
 const App = () => {
+  useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
   const [profileBootstrap] = useState(() => {
     const storage = getBrowserStorage();
     if (storage && !hasStoredCareerData(storage)) {
@@ -27,8 +48,10 @@ const App = () => {
 
   return (
     <Router>
-      <div className="min-h-screen bg-gradient-to-br from-linkedin-50 via-white to-linkedin-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-        <Navigation />
+      <div className="voca-shell">
+        <Navigation open={menuOpen} setOpen={setMenuOpen} />
+        <RouteFocus menuOpen={menuOpen} />
+        <main inert={menuOpen ? true : undefined} className="workspace-content" id="workspace-content" tabIndex={-1}>
         {(profileBootstrap.status === 'error' || profileBootstrap.status === 'invalid-canonical') && (
           <div className="mx-auto mt-4 max-w-4xl px-4" role="alert">
             <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
@@ -37,14 +60,19 @@ const App = () => {
             </p>
           </div>
         )}
-        <Routes>
-          <Route path="/" element={<Navigate to="/tailor" replace />} />
+        <Suspense fallback={<p className="career-page" role="status">Loading your workspace…</p>}><Routes>
+          <Route path="/" element={<Overview />} />
+          <Route path="/profile" element={<CareerProfile />} />
+          <Route path="/applications" element={<Applications />} />
+          <Route path="/interviews" element={<Interviews />} />
+          <Route path="/settings" element={<Resume dataOnly />} />
           <Route path="/experiences" element={<Dashboard />} />
           <Route path="/tailor" element={<Tailor />} />
           <Route path="/resume" element={<Resume />} />
           <Route path="/job-match" element={<JobMatch />} />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        </Routes></Suspense>
+        </main>
       </div>
     </Router>
   );
