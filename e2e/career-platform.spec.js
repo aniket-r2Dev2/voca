@@ -23,9 +23,9 @@ test('career workspace navigation, theme, keyboard access and layouts', async ({
   for (const [name,title] of [['Career profile','The foundation of your next chapter.'],['Resumes','A resume that feels like you.'],['Job analysis','Understand the opportunity.'],['Applications','Keep your next move in sight.'],['Interview prep','Tell your story with confidence.'],['Settings & data','Your workspace. Your control.']]) {
     await navigate(page,name);
     await expect(page.getByRole('main')).toBeFocused();
-    await expect(page.getByRole('heading', { level:1 })).toHaveText(title);
+    await expect(page.getByRole('heading', { level:1, name:title, exact:true })).toBeVisible();
     await page.reload();
-    await expect(page.getByRole('heading', { level:1 })).toHaveText(title);
+    await expect(page.getByRole('heading', { level:1, name:title, exact:true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
   await navigate(page, 'Job analysis');
