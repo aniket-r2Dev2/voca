@@ -1,6 +1,6 @@
 # Voca — Career Platform Roadmap
 
-Updated: 2026-12-04. The career workspace foundation and first section-review slice are implemented; broader layout recognition remains incremental work. Milestone IDs remain stable; the priority order below governs new work.
+Updated: 2026-12-06. The career workspace foundation and first section-review slice are implemented; broader layout recognition remains incremental work. Milestone IDs remain stable; the priority order below governs new work.
 
 > Build your profile. Understand the role. Tailor your resume. Track the application. Prepare your stories.
 
@@ -102,6 +102,7 @@ Implemented: a required local section review for Tailor imports, editable fields
 - [x] Support correcting section assignment, role/company boundaries and ordering without replacing the master profile.
 - [x] Keep unrecognized content in an explicit unassigned area; never silently discard it or bury it in the professional summary.
 - [x] Flag uncertain dates, columns, tables and missing sections for user correction; do not invent values.
+- [x] Separate consecutive explicit role/company, degree/institution and certification/issuer headers without requiring blank paragraphs; preserve bullet text and verify multi-role TXT/PDF/DOCX review, save and export.
 - [ ] Use representative synthetic PDF/DOCX/TXT fixtures, including multi-column and ambiguous layouts, to verify text preservation, correction, cancellation and recovery.
 - [x] Verify the confirmed source survives draft save/reload, backup/restore and PDF/DOCX export; preserve existing backup compatibility.
 
