@@ -16,14 +16,37 @@ const headings = {
 };
 const labels = { name: 'fullName', 'full name': 'fullName', email: 'email', phone: 'phone', headline: 'headline', location: 'location', linkedin: 'linkedin', website: 'website' };
 
+const headerFields = { experiences: ['position', 'company'], education: ['degree', 'institution'], certifications: ['name', 'issuer'] };
+function entryHeader(section, line) {
+  if (!Object.hasOwn(headerFields, section) || /^\s*(?:[-*•]\s|\d+[.)]\s)/.test(line)) return null;
+  const parts = line.split('|').map(value => value.trim());
+  return parts.length === 2 && parts.every(Boolean) ? parts : null;
+}
+
+function entryBlocks(section, text) {
+  const blocks = [];
+  let lines = [];
+  const flush = () => {
+    if (lines.length) blocks.push(lines.join('\n'));
+    lines = [];
+  };
+  for (const line of text.split('\n')) {
+    if (!line.trim()) { flush(); continue; }
+    if (entryHeader(section, line)) flush();
+    lines.push(line);
+  }
+  flush();
+  return blocks;
+}
+
 export function importEntry(section, text = '', id = crypto.randomUUID()) {
   const entry = { id, ...Object.fromEntries(Object.keys(importCollections[section].fields).map(key => [key, ''])), description: text };
   if (section === 'experiences') Object.assign(entry, { current: false, skills: [], achievements: [] });
   const [header, ...body] = text.split('\n');
-  const parts = header.split('|').map(value => value.trim());
-  if (parts.length === 2 && parts.every(Boolean)) {
-    const keys = { experiences: ['position', 'company'], education: ['degree', 'institution'], certifications: ['name', 'issuer'] }[section];
-    if (keys) { entry[keys[0]] = parts[0]; entry[keys[1]] = parts[1]; entry.description = body.join('\n'); }
+  const parts = entryHeader(section, header);
+  if (parts) {
+    const [first, second] = headerFields[section];
+    entry[first] = parts[0]; entry[second] = parts[1]; entry.description = body.join('\n');
   }
   // Ambiguous role/company lines and dates stay as text for explicit correction.
   return entry;
@@ -42,7 +65,7 @@ export function parseImportSections(text) {
     if (section === 'summary') draft.profile.summary = [draft.profile.summary, value].filter(Boolean).join('\n\n');
     else if (section === 'skills') draft.skills.push(...value.split(/\n|,|;/).map(v => v.trim()).filter(Boolean));
     else if (importCollections[section]) {
-      value.split(/\n\s*\n/).filter(Boolean).forEach(block => draft[section].push(importEntry(section, block)));
+      entryBlocks(section, value).forEach(block => draft[section].push(importEntry(section, block)));
     } else unassigned.push(value);
   };
   source.split('\n').forEach(line => {

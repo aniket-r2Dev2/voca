@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const { jsPDF } = require('jspdf');
 const { ZipWriter, Uint8ArrayWriter, TextReader } = require('@zip.js/zip.js');
 const { execFileSync } = require('node:child_process');
-const source = 'Name: Alex\nSummary\nBuilds tools.\nExperience\nEngineer | Example\nBuilt services.\nEducation\nBSc | College\nHonours thesis\nProjects\nCLI project\nCertifications\nCloud | Institute\nRenewal pending\nSkills\nReact; SQL';
+const source = 'Name: Alex\nSummary\nBuilds tools.\nExperience\nEngineer | Example\nBuilt services.\nSenior Engineer | Second Company\nLed delivery.\nEducation\nBSc | College\nHonours thesis\nProjects\nCLI project\nCertifications\nCloud | Institute\nRenewal pending\nSkills\nReact; SQL';
 async function file(kind) {
   if (kind === 'txt') return { name: 'resume.txt', mimeType: 'text/plain', buffer: Buffer.from(source) };
   if (kind === 'pdf') {
@@ -24,7 +24,10 @@ for (const kind of ['txt', 'pdf', 'docx']) test(`review ${kind} sections, correc
   await page.getByRole('button', { name: 'Review draft' }).click();
   const section = page.getByRole('region', { name: 'Review imported sections' });
   await expect(section.getByLabel('Summary', { exact: true })).toHaveValue('Builds tools.');
-  await section.getByRole('region', { name: 'Experience', exact: true }).getByLabel('Company', { exact: true }).fill('Reviewed Example');
+  const experience = section.getByRole('region', { name: 'Experience', exact: true });
+  await expect(experience.getByRole('group')).toHaveCount(2);
+  await experience.getByRole('group', { name: 'Experience 1', exact: true }).getByLabel('Company', { exact: true }).fill('Reviewed Example');
+  await expect(experience.getByRole('group', { name: 'Experience 2', exact: true }).getByLabel('Company', { exact: true })).toHaveValue('Second Company');
   await section.getByRole('region', { name: 'Projects', exact: true }).getByRole('button', { name: 'Move to unassigned' }).click();
   await expect(section.getByLabel('Unassigned content')).toHaveValue('CLI project');
   expect(await page.evaluate(() => localStorage.getItem('voca_career_profile_v1'))).toBeNull();
@@ -34,16 +37,19 @@ for (const kind of ['txt', 'pdf', 'docx']) test(`review ${kind} sections, correc
   await page.getByRole('button', { name: 'Build reliable services', exact: true }).click();
   const career = await page.evaluate(() => JSON.parse(localStorage.getItem('voca_career_profile_v1')));
   expect(career.experiences).toEqual([]);
+  expect(career.tailorDrafts[0].source.experiences).toHaveLength(2);
+  expect(career.tailorDrafts[0].source.experiences[1]).toMatchObject({ company: 'Second Company', description: 'Led delivery.' });
   expect(career.tailorDrafts[0].source.experiences[0].company).toBe('Reviewed Example');
   expect(career.tailorDrafts[0].source.importReview.originalText).toContain('Honours thesis');
   const pdfDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download draft PDF' }).click();
   const pdfText = execFileSync('pdftotext', [await (await pdfDownload).path(), '-'], { encoding: 'utf8' });
-  for (const text of ['Reviewed Example', 'Honours thesis', 'Renewal pending', 'Additional information', 'CLI project']) expect(pdfText).toContain(text);
+  for (const text of ['Reviewed Example', 'Honours thesis', 'Renewal pending', 'Additional information', 'CLI project', 'Second Company', 'Led delivery.']) expect(pdfText).toContain(text);
   const docxDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: /Download draft DOCX/ }).click();
   const xml = execFileSync('python3', ['-c', 'import zipfile,sys;print(zipfile.ZipFile(sys.argv[1]).read("word/document.xml").decode())', await (await docxDownload).path()], { encoding: 'utf8' });
   expect(xml).toContain('Honours thesis'); expect(xml).toContain('CLI project');
+  expect(xml).toContain('Second Company'); expect(xml).toContain('Led delivery.');
 });
 
 test('unassigned text can be corrected, reassigned, and cancelled without saving', async ({ page }) => {
