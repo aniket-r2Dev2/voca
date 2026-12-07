@@ -40,6 +40,8 @@ export function extractDocxBody(typesXml, bodyXml) {
   while ((node = walker.nextNode())) {
     if (node.namespaceURI !== ns) continue;
     switch (node.localName) {
+      // A new table cell is a distinct text block, not a continuation of the previous cell.
+      case 'tc': pieces.push('\n'); break;
       case 'p': case 'br': case 'cr': pieces.push('\n'); break;
       case 'tab': pieces.push('\t'); break;
       case 't':

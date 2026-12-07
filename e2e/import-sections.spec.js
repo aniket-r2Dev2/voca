@@ -9,12 +9,16 @@ async function file(kind) {
     const pdf = new jsPDF(); pdf.text(source.split('\n'), 15, 15);
     return { name: 'resume.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf.output('arraybuffer')) };
   }
+  const paragraphs = text => text.split('\n').map(line => '<w:p><w:r><w:t>' + line + '</w:t></w:r></w:p>').join('');
+  const content = kind === 'docx-table'
+    ? '<w:tbl><w:tr><w:tc>' + paragraphs(source.split('Education')[0]) + '</w:tc><w:tc>' + paragraphs('Education' + source.split('Education')[1]) + '</w:tc></w:tr></w:tbl>'
+    : paragraphs(source);
   const zip = new ZipWriter(new Uint8ArrayWriter(), { useWebWorkers: false });
   await zip.add('[Content_Types].xml', new TextReader('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'));
-  await zip.add('word/document.xml', new TextReader('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + source.split('\n').map(line => '<w:p><w:r><w:t>' + line + '</w:t></w:r></w:p>').join('') + '</w:body></w:document>'));
+  await zip.add('word/document.xml', new TextReader('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + content + '</w:body></w:document>'));
   return { name: 'resume.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from(await zip.close()) };
 }
-for (const kind of ['txt', 'pdf', 'docx']) test(`review ${kind} sections, correct source and preserve exported content`, async ({ page }) => {
+for (const kind of ['txt', 'pdf', 'docx', 'docx-table']) test(`review ${kind} sections, correct source and preserve exported content`, async ({ page }) => {
   await page.goto('./#/tailor');
   await expect(page.getByRole('heading', { name: 'Tailor my resume' })).toBeVisible();
   await page.getByLabel('Paste text or open a TXT, DOCX or PDF file').check();
