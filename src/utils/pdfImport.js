@@ -1,39 +1,54 @@
 import pdfPackage from 'pdfjs-dist/package.json';
 import { RESUME_IMPORT_MAX_BYTES } from './resumeImport';
+import { columnReadingOrder } from './pdfReadingOrder';
 
 const base = process.env.PUBLIC_URL + '/pdf-reader/' + pdfPackage.version + '/';
 const maxPages = 30;
+const maxLayoutItems = 8000;
 
 async function readPages(doc) {
   if (doc.numPages > maxPages) throw new Error('Choose a PDF with 30 pages or fewer.');
   const pages = [];
   const emptyPages = [];
-  let bytes = 0;
+  const columnPages = [];
+  let extractedBytes = 0;
+  let outputBytes = 0;
   for (let number = 1; number <= doc.numPages; number++) {
     const page = await doc.getPage(number);
     const reader = page.streamTextContent().getReader();
     const chunks = [];
+    let layoutItems = page.rotate === 0 ? [] : null;
     try {
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        const chunk = value.items.map(item => typeof item.str === 'string'
-          ? item.str + (item.hasEOL ? '\n' : '') : '').join('');
-        bytes += new Blob([chunk]).size;
-        if (bytes > RESUME_IMPORT_MAX_BYTES) throw new Error('PDF text exceeds 1 MiB. Paste a shorter resume.');
+        const items = value.items.filter(item => typeof item.str === 'string');
+        const chunk = items.map(({ str, hasEOL }) => str + (hasEOL ? '\n' : '')).join('');
+        extractedBytes += new Blob([chunk]).size;
+        if (extractedBytes > RESUME_IMPORT_MAX_BYTES) throw new Error('PDF text exceeds 1 MiB. Paste a shorter resume.');
         if (chunk) chunks.push(chunk);
+        if (layoutItems) {
+          const positioned = items.filter(item => item.str.trim());
+          if (layoutItems.length + positioned.length <= maxLayoutItems) layoutItems.push(...positioned);
+          else layoutItems = null;
+        }
       }
     } finally {
       reader.releaseLock();
       page.cleanup();
     }
-    const text = chunks.join('').trim();
-    if (text) pages.push(text);
-    else emptyPages.push(number);
-    bytes += 2;
+    const ordered = layoutItems && columnReadingOrder(layoutItems);
+    const text = ordered ?? chunks.join('').trim();
+    if (text) {
+      outputBytes += new Blob([text]).size + (pages.length ? 2 : 0);
+      if (outputBytes > RESUME_IMPORT_MAX_BYTES) throw new Error('PDF text exceeds 1 MiB. Paste a shorter resume.');
+      pages.push(text);
+    } else emptyPages.push(number);
+    if (ordered) columnPages.push(number);
   }
   if (!pages.length) throw new Error('No selectable text was found. For a scanned PDF, run OCR first or paste your resume text.');
   return { source: pages.join('\n\n'), notice: 'Review the extracted text, especially the order of columns and tables.'
+    + (columnPages.length ? ' Voca read side-by-side sections left to right on ' + (columnPages.length === 1 ? 'page ' : 'pages ') + columnPages.join(', ') + '.' : '')
     + (emptyPages.length ? ' Pages without selectable text: ' + emptyPages.join(', ') + '. Add any missing details.' : '') };
 }
 

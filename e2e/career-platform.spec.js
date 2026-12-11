@@ -1,8 +1,11 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const navigate = async (page, name) => {
-  const menu = page.getByRole('button', { name: 'Open navigation' });
-  if (await menu.isVisible()) await menu.click();
+  const menu = page.getByRole('button', { name: /^(Open|Close) navigation$/ });
+  if (await menu.isVisible()) {
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await menu.click();
+  }
   await page.getByRole('link', { name, exact: true }).click();
 };
 
