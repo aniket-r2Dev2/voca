@@ -48,6 +48,34 @@ test('failed PDF imports preserve reviewed text and explain recovery', async ({ 
     await expect(page.getByRole('alert')).toContainText(message);
     await expect(editor).toHaveValue('My existing edits');
   }
+  await upload(page, resumePdf(['Name: Alex']));
+  await expect(editor).toHaveValue('Name: Alex');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('keep ambiguous PDF text editable for manual reading-order correction', async ({ page }) => {
+  const pdf = new jsPDF({ unit: 'pt' });
+  pdf.setFontSize(11);
+  pdf.text('Name: Alex', 30, 40);
+  pdf.text('Experience', 30, 80);
+  pdf.text('Skills', 340, 80);
+  pdf.text('Engineer | Example', 30, 100);
+  pdf.text('SQL', 340, 100);
+  const spanningLine = 'Built reliable developer tools and maintained a searchable inventory for the entire team.';
+  pdf.text(spanningLine, 30, 120);
+  await upload(page, Buffer.from(pdf.output('arraybuffer')));
+
+  const editor = page.getByLabel('Resume text');
+  await expect(editor).toHaveValue(`Name: Alex\nExperience Skills\nEngineer | Example SQL\n${spanningLine}`);
+  await expect(page.getByRole('status')).toContainText('Review the extracted text');
+  await expect(page.getByRole('status')).not.toContainText('Voca read side-by-side sections');
+
+  await editor.fill(`Name: Alex\nExperience\nEngineer | Example\n${spanningLine}\nSkills\nSQL`);
+  await page.getByLabel('Job description').fill('Build reliable tools');
+  await page.getByRole('button', { name: 'Review draft' }).click();
+  await expect(page.getByLabel('Description', { exact: true })).toHaveValue(spanningLine);
+  await page.getByRole('button', { name: 'Confirm source and continue' }).click();
+  await expect(page.getByRole('button', { name: 'Save draft', exact: true })).toBeVisible();
 });
 
 test('cancel a pending PDF import without replacing earlier edits', async ({ page }) => {
@@ -64,4 +92,6 @@ test('cancel a pending PDF import without replacing earlier edits', async ({ pag
   } finally {
     release();
   }
+  await upload(page, resumePdf(['Recovered import']));
+  await expect(editor).toHaveValue('Recovered import');
 });

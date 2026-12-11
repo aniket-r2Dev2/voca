@@ -104,6 +104,7 @@ Implemented: a required local section review for Tailor imports, editable fields
 - [x] Flag uncertain dates, columns, tables and missing sections for user correction; do not invent values.
 - [x] Separate consecutive explicit role/company, degree/institution and certification/issuer headers without requiring blank paragraphs; preserve bullet text and verify multi-role TXT/PDF/DOCX review, save and export.
 - [x] Preserve DOCX table-cell block boundaries and verify a two-column table through local review, save/reload and PDF/DOCX export on desktop/mobile. Cell contents retain document order; semantic column mapping remains manual.
+- [x] Read clear two-column text PDFs left to right when both columns start with recognized sections. Keep ambiguous layouts in extraction order for manual correction. Verify two-column review, save/reload and export, plus ambiguous-layout correction and import recovery on desktop/mobile.
 - [ ] Use representative synthetic PDF/DOCX/TXT fixtures, including multi-column and ambiguous layouts, to verify text preservation, correction, cancellation and recovery.
 - [x] Verify the confirmed source survives draft save/reload, backup/restore and PDF/DOCX export; preserve existing backup compatibility.
 

@@ -16,6 +16,11 @@ const headings = {
 };
 const labels = { name: 'fullName', 'full name': 'fullName', email: 'email', phone: 'phone', headline: 'headline', location: 'location', linkedin: 'linkedin', website: 'website' };
 
+export function getImportSectionHeading(line) {
+  const heading = line.trim().replace(/:$/, '').toLowerCase();
+  return Object.hasOwn(headings, heading) ? headings[heading] : null;
+}
+
 const headerFields = { experiences: ['position', 'company'], education: ['degree', 'institution'], certifications: ['name', 'issuer'] };
 function entryHeader(section, line) {
   if (!Object.hasOwn(headerFields, section) || /^\s*(?:[-*•]\s|\d+[.)]\s)/.test(line)) return null;
@@ -69,8 +74,8 @@ export function parseImportSections(text) {
     } else unassigned.push(value);
   };
   source.split('\n').forEach(line => {
-    const heading = line.trim().replace(/:$/, '').toLowerCase();
-    if (Object.hasOwn(headings, heading)) { flush(); section = headings[heading]; return; }
+    const heading = getImportSectionHeading(line);
+    if (heading) { flush(); section = heading; return; }
     if (section === 'unassigned') {
       const match = line.match(/^\s*([^:]+):\s*(.+)$/);
       const label = match?.[1].trim().toLowerCase();

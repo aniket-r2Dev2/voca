@@ -9,6 +9,19 @@ async function file(kind) {
     const pdf = new jsPDF(); pdf.text(source.split('\n'), 15, 15);
     return { name: 'resume.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf.output('arraybuffer')) };
   }
+  if (kind === 'pdf-columns') {
+    const pdf = new jsPDF({ unit: 'pt' });
+    pdf.setFontSize(11);
+    const [header, left, right] = source.split(/(?=^Experience$|^Education$)/m)
+      .map(text => text.trim().split('\n'));
+    header.forEach((line, row) => pdf.text(line, 30, 32 + row * 16));
+    // Write alternating columns so stream order interleaves independent sections.
+    for (let row = 0; row < right.length; row++) {
+      if (left[row]) pdf.text(left[row], 30, 95 + row * 18);
+      pdf.text(right[row], 340, 95 + row * 18);
+    }
+    return { name: 'resume.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf.output('arraybuffer')) };
+  }
   const paragraphs = text => text.split('\n').map(line => '<w:p><w:r><w:t>' + line + '</w:t></w:r></w:p>').join('');
   const content = kind === 'docx-table'
     ? '<w:tbl><w:tr><w:tc>' + paragraphs(source.split('Education')[0]) + '</w:tc><w:tc>' + paragraphs('Education' + source.split('Education')[1]) + '</w:tc></w:tr></w:tbl>'
@@ -18,12 +31,16 @@ async function file(kind) {
   await zip.add('word/document.xml', new TextReader('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + content + '</w:body></w:document>'));
   return { name: 'resume.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from(await zip.close()) };
 }
-for (const kind of ['txt', 'pdf', 'docx', 'docx-table']) test(`review ${kind} sections, correct source and preserve exported content`, async ({ page }) => {
+for (const kind of ['txt', 'pdf', 'pdf-columns', 'docx', 'docx-table']) test(`review ${kind} sections, correct source and preserve exported content`, async ({ page }) => {
   await page.goto('./#/tailor');
   await expect(page.getByRole('heading', { name: 'Tailor my resume' })).toBeVisible();
   await page.getByLabel('Paste text or open a TXT, DOCX or PDF file').check();
   await page.getByLabel('Open TXT (1 MiB), DOCX or PDF (5 MiB)').setInputFiles(await file(kind));
   await expect(page.getByLabel('Resume text')).toHaveValue(/Honours thesis/);
+  if (kind === 'pdf-columns') {
+    await expect(page.getByLabel('Resume text')).toHaveValue(source);
+    await expect(page.getByRole('status')).toContainText('Voca read side-by-side sections left to right on page 1.');
+  }
   await page.getByLabel('Job description', { exact: true }).fill('Build reliable services');
   await page.getByRole('button', { name: 'Review draft' }).click();
   const section = page.getByRole('region', { name: 'Review imported sections' });
@@ -45,6 +62,7 @@ for (const kind of ['txt', 'pdf', 'docx', 'docx-table']) test(`review ${kind} se
   expect(career.tailorDrafts[0].source.experiences[1]).toMatchObject({ company: 'Second Company', description: 'Led delivery.' });
   expect(career.tailorDrafts[0].source.experiences[0].company).toBe('Reviewed Example');
   expect(career.tailorDrafts[0].source.importReview.originalText).toContain('Honours thesis');
+  if (kind === 'pdf-columns') expect(career.tailorDrafts[0].source.importReview.originalText).toBe(source);
   const pdfDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download draft PDF' }).click();
   const pdfText = execFileSync('pdftotext', [await (await pdfDownload).path(), '-'], { encoding: 'utf8' });
