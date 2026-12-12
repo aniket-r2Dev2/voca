@@ -56,14 +56,31 @@ export function columnReadingOrder(items) {
   const rightStart = Math.min(...rightHeadings.map(heading => heading.x));
   if (rightHeadings.some(heading => heading.x - rightStart >= columnGap)) return null;
 
+  const inLeftColumn = run => run.end <= rightStart - columnGap;
+  const inRightColumn = run => run.x >= rightStart - baselineTolerance;
+  const firstRightSection = headingsByRow.findIndex(row => row.some(inRightColumn));
+  let introEnd = firstSection;
+  for (let index = firstSection; index < firstRightSection; index++) {
+    if (rows[index].some(run => !inLeftColumn(run) && !inRightColumn(run))) introEnd = index + 1;
+  }
+  let columnStart = firstSection;
+  if (introEnd > firstSection) {
+    // A full-width introduction can precede the columns. Require a new left
+    // section after it and keep the original order if the introduction overlaps the right column.
+    const firstLeftSection = headingsByRow.findIndex((row, index) => index >= introEnd && row.some(inLeftColumn));
+    if (firstLeftSection < 0) return null;
+    columnStart = Math.min(firstLeftSection, firstRightSection);
+    if (rows.slice(firstSection, columnStart).some(row => row.some(inRightColumn))) return null;
+  }
+
   const left = [];
   const right = [];
-  for (let index = firstSection; index < rows.length; index++) {
+  for (let index = columnStart; index < rows.length; index++) {
     const leftRuns = [];
     const rightRuns = [];
     for (const run of rows[index]) {
-      if (run.end <= rightStart - columnGap) leftRuns.push(run.text);
-      else if (run.x >= rightStart - baselineTolerance) rightRuns.push(run.text);
+      if (inLeftColumn(run)) leftRuns.push(run.text);
+      else if (inRightColumn(run)) rightRuns.push(run.text);
       else return null; // A line in the body crosses the proposed gutter.
     }
     if (leftRuns.length > 1 || rightRuns.length > 1) return null;
@@ -76,6 +93,6 @@ export function columnReadingOrder(items) {
       left[0].index >= right[right.length - 1].index ||
       right[0].index >= left[left.length - 1].index) return null;
 
-  const header = rows.slice(0, firstSection).map(row => row.map(run => run.text).join(' ').trim());
+  const header = rows.slice(0, columnStart).map(row => row.map(run => run.text).join(' ').trim());
   return [...header, ...left.map(line => line.text), ...right.map(line => line.text)].join('\n');
 }

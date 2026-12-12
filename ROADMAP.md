@@ -1,6 +1,6 @@
 # Voca — Career Platform Roadmap
 
-Updated: 2026-12-07. The career workspace foundation and first section-review slice are implemented; broader layout recognition remains incremental work. Milestone IDs remain stable; the priority order below governs new work.
+Updated: 2026-12-11. The career workspace foundation and first section-review slice are implemented; broader layout recognition remains incremental work. Milestone IDs remain stable; the priority order below governs new work.
 
 > Build your profile. Understand the role. Tailor your resume. Track the application. Prepare your stories.
 
@@ -105,6 +105,7 @@ Implemented: a required local section review for Tailor imports, editable fields
 - [x] Separate consecutive explicit role/company, degree/institution and certification/issuer headers without requiring blank paragraphs; preserve bullet text and verify multi-role TXT/PDF/DOCX review, save and export.
 - [x] Preserve DOCX table-cell block boundaries and verify a two-column table through local review, save/reload and PDF/DOCX export on desktop/mobile. Cell contents retain document order; semantic column mapping remains manual.
 - [x] Read clear two-column text PDFs left to right when both columns start with recognized sections. Keep ambiguous layouts in extraction order for manual correction. Verify two-column review, save/reload and export, plus ambiguous-layout correction and import recovery on desktop/mobile.
+- [x] Import PDF pages with a full-width introduction above two labeled columns and DOCX layout tables with labeled columns across multiple rows. Keep ambiguous layouts in extraction order for manual correction.
 - [ ] Use representative synthetic PDF/DOCX/TXT fixtures, including multi-column and ambiguous layouts, to verify text preservation, correction, cancellation and recovery.
 - [x] Verify the confirmed source survives draft save/reload, backup/restore and PDF/DOCX export; preserve existing backup compatibility.
 

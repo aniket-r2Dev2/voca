@@ -29,6 +29,19 @@ test('reads independent columns in visual order with a shared header and stagger
   ].join('\n'));
 });
 
+test('keeps a full-width summary and its short continuation before staggered columns', () => {
+  const summary = [
+    item('Summary', 30, 780),
+    item('Full-width introduction with context', 30, 765, 360),
+    item('and a short continuation.', 30, 752),
+  ];
+  expect(columnReadingOrder([...columns, ...summary])).toBe([
+    'Name: Alex Example', ...summary.map(line => line.str),
+    'Work Experience:', 'Engineer | Example', 'Built services.',
+    'Skills', 'SQL', 'Education', 'BSc | College',
+  ].join('\n'));
+});
+
 test.each([
   ['a line spanning the body gutter', [...columns, item('A full-width line', 30, 660, 450)]],
   ['an additional cell on the same row', [...columns, item('2024', 450, 650)]],
@@ -37,6 +50,11 @@ test.each([
   ['a table without section headings', [item('Role', 30, 720), item('Company', 350, 720), item('Engineer', 30, 700), item('Example', 350, 700)]],
   ['two sequential sections with different indents', [item('Experience', 30, 720), item('Engineer', 30, 700), item('Education', 350, 680), item('BSc', 350, 660)]],
   ['a right column without body text', [item('Experience', 30, 720), item('Education', 350, 720), item('Engineer', 30, 700)]],
+  ['an introduction with overlapping sidebar text', [...columns, item('Summary', 30, 780), item('Full-width introduction', 30, 760, 360), item('Sidebar note', 350, 770)]],
+  ['a full-width introduction with no new left section', [
+    item('Summary', 30, 780), item('Full-width introduction', 30, 760, 360),
+    item('Skills', 350, 740), item('SQL', 350, 700), item('Left continuation', 30, 710),
+  ]],
 ])('keeps extraction order for %s', (_reason, items) => {
   expect(columnReadingOrder(items)).toBeNull();
 });
