@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { experienceTargets, prepareExperienceHandoff, importExperienceHandoff, decideExperienceProposal, EXPERIENCE_HANDOFF_LIMIT } from '../../utils/experienceHandoff';
+import ExperienceBulletPicker from './ExperienceBulletPicker';
 const field = 'block w-full rounded border p-2 dark:bg-slate-800';
 
 function BulletReview({ proposal, target, onDecide }) {
@@ -54,21 +55,16 @@ export default function ExperienceHandoff({ review, onChange }) {
     catch (error) { setMessage(error.message); }
   }
   return <section aria-label="Experience bullet tailoring" className="space-y-3 rounded border border-gray-400 p-4">
+    {proposals.length > 0 && <h3 className="font-semibold">Review experience suggestions</h3>}
+    {proposals.map(proposal => <BulletReview key={proposal.id + proposal.before + proposal.proposed + proposal.decision} proposal={proposal} target={targets.find(target => target.id === proposal.id)} onDecide={(decision, edited) => decide(proposal.id, decision, edited)} />)}
     <h3 className="font-semibold">Tailor experience bullets with your AI chat</h3>
     <p>Choose up to 20 bullets, copy a reviewed prompt into your AI chat, then paste its JSON response here. Each non-empty line of an experience description is treated as one bullet. Your chat service’s data policies apply when you share it.</p>
     <p>Only selected lines and the job description enter the prompt. Check them for personal details. Employers, titles and dates outside these lines stay unchanged. Check every suggested claim: matching evidence cannot guarantee factual accuracy.</p>
     {!targets.length && <p>No eligible experience bullets found. Add work experience to your source resume first. Each line can contain up to 4,000 characters and each description up to 20,000.</p>}
     {targets.length > 0 && <>
-      <fieldset disabled={pending} className="space-y-2">
-        <legend className="font-medium">Choose experience bullets to share</legend>
-        {targets.map(target => <label className="block break-words" key={target.id}>
-          <input type="checkbox" checked={selected.includes(target.id)} onChange={event => {
-            setSelected(event.target.checked ? [...selected, target.id] : selected.filter(id => id !== target.id)); setRequest(null); setResponse('');
-          }} /> {target.label} · Bullet {target.lineIndex + 1}
-          <span className="block whitespace-pre-wrap text-sm">{target.before}</span>
-        </label>)}
-      </fieldset>
-      <p>{selected.length} of 20 selected. Numerical claims, including units, currency and qualifiers, must stay unchanged in suggestions and your edits. These checks do not verify meaning; review every claim.</p>
+      <ExperienceBulletPicker targets={targets} selected={selected} limit={20} disabled={pending}
+        legend="Choose experience bullets to share" onChange={ids => { setSelected(ids); setRequest(null); setResponse(''); }} />
+      <p>Numerical claims, including units, currency and qualifiers, must stay unchanged in suggestions and your edits. Review every claim for meaning.</p>
       {proposals.length > 0 && <p>Review or reject every pending bullet before another batch. Importing a new batch replaces these review cards; previously approved wording stays in the draft.</p>}
       <button className="underline" disabled={pending} onClick={prepare}>Prepare experience prompt</button>
     </>}
@@ -80,6 +76,5 @@ export default function ExperienceHandoff({ review, onChange }) {
       <button className="underline" disabled={!fresh} onClick={receive}>Review experience response</button>
     </>}
     {message && <p role="status">{message}</p>}
-    {proposals.map(proposal => <BulletReview key={proposal.id + proposal.before + proposal.proposed + proposal.decision} proposal={proposal} target={targets.find(target => target.id === proposal.id)} onDecide={(decision, edited) => decide(proposal.id, decision, edited)} />)}
   </section>;
 }

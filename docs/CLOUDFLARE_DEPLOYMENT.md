@@ -25,7 +25,7 @@ Never paste API tokens into chat or commit them to the repository. The repositor
 
 ## Deploy and activate
 
-Run **Actions → Deploy Cloudflare relay → Run workflow** on `main`. It tests the shared relay and Worker, deploys with pinned Wrangler, sets the relay secret, and checks authenticated capabilities/CORS plus unauthenticated rejection. It makes no paid OpenAI request. The first deploy is inaccessible until the secret is set; a failed secret step leaves it unavailable. On an existing deployment, the previous secret can remain active if rotation fails.
+Run **Actions → Deploy Cloudflare relay → Run workflow** on `main`. It tests the shared relay and Worker, deploys with pinned Wrangler, sets the relay secret, and verifies authenticated capabilities, CORS, and rejection of unauthenticated and malformed combined requests. These checks send no request to OpenAI. The first deployment needs the relay secret before it can accept requests. On an existing deployment, the previous secret can remain active if rotation fails.
 
 Copy the successful `https://voca-relay.<account-subdomain>.workers.dev` URL from the deployment output. Set the **repository variable** `VOCA_RELAY_URL` to this origin only. The next frontend build reads it as `REACT_APP_VOCA_RELAY_URL`. Trigger a new main build (or rerun the deployment workflow for the current main commit). Do not enable this variable before the relay verification succeeds. Clearing the variable and rebuilding restores manual-only hosted mode.
 

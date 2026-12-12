@@ -1,6 +1,6 @@
 const http = require('node:http');
 const { timingSafeEqual } = require('node:crypto');
-const { RelayError, INPUT_BYTES, validateInput, generate } = require('./provider.cjs');
+const { RelayError, INPUT_BYTES, capabilities, validateInput, generate } = require('./provider.cjs');
 
 function createRelay({ token, models, origin = 'http://localhost:3000', fetchImpl = fetch, timeoutMs = 60000, maxRequests = 6 }) {
   if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{32,256}$/.test(token)) throw new Error('Set VOCA_RELAY_TOKEN to a random token of 32–256 URL-safe characters.');
@@ -30,7 +30,7 @@ function createRelay({ token, models, origin = 'http://localhost:3000', fetchImp
     if (req.method !== (req.url === '/api/capabilities' ? 'GET' : 'POST')) return send(405, { error: 'method_not_allowed' });
     const authorization = Buffer.from(req.headers.authorization || '');
     if (authorization.length !== expected.length || !timingSafeEqual(authorization, expected)) return send(401, { error: 'unauthorized' });
-    if (req.url === '/api/capabilities') return send(200, { provider: 'openai', models });
+    if (req.url === '/api/capabilities') return send(200, capabilities(models));
     if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers['content-type'] || '')) return send(415, { error: 'json_required' });
     const key = req.headers['x-provider-key'];
     if (typeof key !== 'string' || !/^[\x21-\x7e]{10,512}$/.test(key)) return send(400, { error: 'provider_key_required' });

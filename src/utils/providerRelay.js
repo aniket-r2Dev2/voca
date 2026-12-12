@@ -1,3 +1,6 @@
+import { importSummarySuggestion } from './aiHandoff';
+import { experienceTargets, importExperienceSuggestions } from './experienceHandoff';
+
 export function relayEndpoint(configured = process.env.REACT_APP_VOCA_RELAY_URL, location = window.location) {
   const value = configured || (['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://127.0.0.1:8787' : '');
   if (!value) return '';
@@ -48,11 +51,31 @@ export async function relayRequest(endpoint, route, { token, key, payload, signa
   if (!response.ok) throw new Error(messages[result?.error] || 'The request failed. No automatic retry was made.');
   return result;
 }
-export function generationPayload(request, review, model) {
+export function generationPayload(request, review, model, selected = [], maxBullets = 0) {
   if (!request || request.binding !== JSON.stringify(review)) throw new Error('This draft changed. Prepare a new prompt.');
   if (!model) throw new Error('Check the relay and select a model first.');
+  if (review.proposal?.decision === 'pending') throw new Error('Review or reject the pending summary suggestion first.');
   if (review.job.description.length > 20000 || request.evidence.length > 20) throw new Error('Use a job description under 20,000 characters and at most 20 passages.');
   const payload = { requestId: request.requestId, model, jobDescription: review.job.description, evidence: request.evidence };
+  if (selected.length) {
+    if (selected.length > maxBullets) throw new Error('Select fewer experience bullets for this relay.');
+    if (review.experienceProposals?.some(item => item.decision === 'pending')) throw new Error('Review or reject the pending experience suggestions first.');
+    const targets = experienceTargets(review).filter(item => selected.includes(item.id));
+    if (targets.length !== selected.length) throw new Error('Choose valid experience bullets from this draft.');
+    payload.bullets = targets.map(({ id, before, quote }) => ({ targetId: id, before, evidence: { quote } }));
+  }
   if (new Blob([JSON.stringify(payload)]).size > 50000) throw new Error('Select fewer passages; the API request exceeds 50,000 bytes.');
   return payload;
+}
+
+export function importGeneration(result, request, review, payload) {
+  const withSummary = importSummarySuggestion(result, request, review);
+  if (!payload.bullets) return withSummary;
+  if (!Array.isArray(result.suggestions) || result.suggestions.length > payload.bullets.length) {
+    throw new Error('The response must contain suggestions only for the selected bullets.');
+  }
+  const selected = new Set(payload.bullets.map(item => item.targetId));
+  const targets = experienceTargets(review).filter(item => selected.has(item.id));
+  const withBullets = importExperienceSuggestions(result, { ...request, targets }, review);
+  return { ...withSummary, experienceProposals: withBullets.experienceProposals };
 }

@@ -170,14 +170,14 @@ export default function Tailor() {
     </form> : <section className="space-y-4">
       <h2 className="text-xl font-semibold">{[review.job.role, review.job.company].filter(Boolean).join(' at ') || 'Job-specific draft'}</h2>
       <details><summary>Job description</summary><p className="whitespace-pre-wrap">{review.job.description}</p></details>
-      <RequirementsHandoff key={review.id} review={review} onChange={updated => { setNotice(''); setReview(updated); }} />
-      <RequirementMap key={review.id} review={review} onChange={updated => { setNotice(''); setReview(updated); }} />
+      <RequirementsHandoff key={'requirement-handoff-' + review.id} review={review} onChange={updated => { setNotice(''); setReview(updated); }} />
+      <RequirementMap key={'requirement-map-' + review.id} review={review} onChange={updated => { setNotice(''); setReview(updated); }} />
       <label className="block">Edit draft summary<textarea className={field} rows={5} value={review.version.profile.summary || ''} onChange={e => { setNotice(''); setReview({ ...review, version: { ...review.version, profile: { ...review.version.profile, summary: e.target.value } } }); }} /></label>
-      <AiHandoff key={review.id} review={review} onChange={updated => { setNotice(''); setReview(updated); }} />
-      <SummaryProposal key={review.id + JSON.stringify(review.proposal)} review={review} onChange={updated => { setNotice(''); setReview(updated); }} />
-      <SkillsHandoff key={review.id} review={review} onChange={updated => { setNotice(''); setReview(updated); }} />
+      <AiHandoff key={'summary-handoff-' + review.id} review={review} onChange={updated => { setNotice(''); setReview(updated); }} />
+      <SummaryProposal key={'summary-review-' + review.id + JSON.stringify(review.proposal)} review={review} onChange={updated => { setNotice(''); setReview(updated); }} />
+      <ExperienceHandoff key={'experience-handoff-' + review.id} review={review} onChange={updated => { setNotice(''); setReview(updated); }} />
+      <SkillsHandoff key={'skills-handoff-' + review.id} review={review} onChange={updated => { setNotice(''); setReview(updated); }} />
       <SkillOrder review={review} onChange={updated => { setNotice(''); setReview(updated); }} />
-      <ExperienceHandoff key={review.id} review={review} onChange={updated => { setNotice(''); setReview(updated); }} />
       <details><summary>Original resume</summary>
         {resumeTextBlocks(review.source).map((block, i) => <p className="whitespace-pre-wrap py-1" key={i}>{block.text}</p>)}
       </details>

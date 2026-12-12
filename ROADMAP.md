@@ -43,7 +43,7 @@ Manual editing and existing exports remain usable without AI or a Voca account.
 ### Automatic tailoring: bring your own API key
 - Users supply access to their own provider API account; provider usage/credits are billed under that account.
 - OpenAI, Anthropic and Google Gemini are target integrations, delivered one at a time.
-- Finish the deployed OpenAI summary adapter and extend it to selected experience bullets, then add Anthropic, then Gemini.
+- Verify the combined OpenAI summary and experience-bullet flow on the hosted relay, then add Anthropic, then Gemini.
 - Add an advanced OpenAI-compatible endpoint option only after endpoint, authentication, model and structured-output compatibility tests. Do not advertise support for every AI service.
 - Provider/model selection must reflect actual supported capabilities and access, not a frozen list of model names.
 - Voca does not charge for creating, reviewing or downloading a resume; AI providers may charge for requests.
@@ -62,7 +62,7 @@ Official billing references (checked 2026-11-01):
 
 ## Where we are now
 
-Voca is live at https://voca.heyaniket.com with HTTPS enforced (#48). Source/JD drafts and local TXT/DOCX/text-PDF import are shipped. Manual AI review supports summaries, experience bullets, skills and JD requirements; skill ordering and numeric-claim checks are shipped. The OpenAI API flow currently proposes summaries only. The Cloudflare relay is deployed with authentication/CORS checks, but is a token-protected restricted beta. Real hosted provider generation through review/export, production CPU review and an explicitly authorized billable smoke remain tracked in #38. Passing CI does not close those release gates.
+Voca is live at https://voca.heyaniket.com with HTTPS enforced (#48). Source/JD drafts and local TXT/DOCX/text-PDF import are shipped. Manual AI review supports summaries, experience bullets, skills and JD requirements. Skill ordering and numeric-claim checks are shipped. The OpenAI flow supports a summary and selected experience bullets in one request when the relay advertises support. The Cloudflare relay requires a beta token. Real hosted provider generation through review/export, production CPU review and an explicitly authorized billable smoke remain tracked in #38.
 
 | Area | Existing capability | Work still needed |
 | --- | --- | --- |
@@ -158,7 +158,8 @@ First backend slice: [local OpenAI relay and setup](docs/PROVIDER_RELAY.md). Fix
 - [ ] Complete a transport/security decision before implementing browser credential entry.
 - [x] Implement the first provider adapter (OpenAI) against the summary proposal contract, with mocked CI and an explicit opt-in live smoke procedure. Live credentials have not been tested.
 - [x] Add OpenAI model selection, authenticated relay connection testing and API-account/billing guidance. Provider-account access is checked by generation; public activation remains pending.
-- [x] Show the relay/provider destination and approved summary/JD payload before generation; exclude contact fields by default.
+- [x] Show the relay/provider destination and exact approved payload before generation, including any selected bullet text. Exclude separate contact fields.
+- [x] Generate a summary and selected experience-bullet proposals in one OpenAI request with a supported relay. Validate quoted evidence, require individual decisions and preserve the original in a separate saved draft. Mocked tests cover both changes through export and recovery. Hosted provider validation remains tracked in #38.
 - [ ] Show request limits and estimated usage/cost when reliable; label estimates and provide token/output caps.
 - [ ] Handle invalid keys, unavailable models, rate limits, quota, cancellation, timeout, malformed output and network failure.
 - [ ] No automatic paid retry loops; require an explicit retry and disclose possible additional charges.

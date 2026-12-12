@@ -18,7 +18,7 @@ The project is intentionally **free, open-source, account-free and local-first**
 
 The layout uses shared teal/slate design tokens, a desktop sidebar and a labeled mobile menu. Appearance follows system light/dark preferences, including live changes. Keyboard skip navigation, visible focus, reduced-motion support and route-level loading are included. Existing saved profiles and draft records remain compatible. New application and interview data is excluded from resume source snapshots and AI handoff payloads.
 
-The workspace is stored on this device, not synced across browsers. Save a backup before clearing browser data. Optional AI features still require reviewing the exact shared payload; automatic generation remains a restricted OpenAI summary beta, while manual chat handoff is available.
+The workspace is stored on this device. Save a backup before clearing browser data. Review the exact payload before using optional AI features. Automatic OpenAI tailoring is a restricted beta, and manual chat handoff is available.
 
 ## ✨ Features
 
@@ -300,9 +300,11 @@ Browser tests validate actual extracted PDF text and paper dimensions with Poppl
 
 ## Use an AI chat with a Tailor draft
 
-In a draft, select source passages under **Use your AI chat**, prepare and review the prompt, then copy it into your chosen chat service. Paste its JSON response back into Voca and inspect the suggested summary, reason and source evidence before accepting, editing or rejecting it. Save the draft to keep an accepted change.
+In a draft, select source passages under **Generate tailored suggestions**, prepare and review the prompt, then copy it into your chosen chat service. Paste its JSON response back into Voca and inspect the suggested summary, reason and source evidence before accepting, editing or rejecting it. Save the draft to keep an accepted change.
 
-The prompt includes only selected summary/experience passages and the job description. Check those free-text fields for personal information before copying. The receiving chat service's policies and limits apply. Prompts and pasted responses are temporary; prepare a fresh prompt after leaving the page or changing the draft. Only the reviewed proposal is included when saving a draft. OpenAI summary generation is available through a token-protected hosted relay beta. Additional providers and public automatic access remain pending.
+The prompt includes only selected summary/experience passages and the job description. Check those free-text fields for personal information before copying. The receiving chat service's policies and limits apply. Prompts and pasted responses are temporary. Prepare a fresh prompt after leaving the page or changing the draft.
+
+With the token-protected OpenAI relay, connect, choose a model and optionally select up to five experience bullets. Inspect the exact payload and authorize one potentially billable request. The summary and each bullet have separate accept, edit and reject controls. Saving keeps the reviewed wording in the job draft and preserves the original resume. Additional providers and public automatic access remain pending.
 
 The custom domain is `voca.heyaniket.com`, with a DNS-only CNAME to `aniket-r2dev2.github.io`. `public/CNAME` preserves it during deployments. Browser drafts belong to their original origin: export a backup on the old site before moving, then import it on the new domain.
 

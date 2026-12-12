@@ -54,12 +54,12 @@ Your terminal scrollback and any files you create may retain resume content. The
 
 `POST /api/tailor`, JSON content type, `Authorization: Bearer <relay token>` and `X-Provider-Key: <user API key>`.
 
-Input has exactly `requestId`, `model`, `jobDescription`, `evidence`. Evidence consists of `{path, quote}` entries from `profile.summary` or `experiences[n].description`. Unknown fields (including contact properties or endpoints) are rejected. Models must be explicitly configured by the operator.
+Input has `requestId`, `model`, `jobDescription`, `evidence` and optional `bullets`. Summary evidence consists of `{path, quote}` entries from `profile.summary` or `experiences[n].description`. Combined requests include 1–5 unique bullets as `{targetId, before, evidence: {quote}}` entries. The target ID identifies a source experience entry and line. Each current line and original quote is limited to 4,000 characters. The relay rejects unknown fields, including separate contact properties and endpoint overrides. Models must be explicitly configured by the operator.
 
 - 50,000-byte request body; JD up to 20,000 characters; 1–20 unique evidence passages, each up to 8,000 characters.
 - 60-second request deadline, including upload and provider response.
-- 2,000 provider output tokens and 128,000 response bytes; output strings up to 8,000 characters. These caps are not price estimates.
-- Result: `{requestId, proposed, reason, evidence: {path, quote}}`; no acceptance flag or master-profile write.
+- The provider output cap is 2,000 tokens for a summary or 4,000 for a combined request. The response byte cap is 128,000.
+- A summary result has `{requestId, proposed, reason, evidence: {path, quote}}`. Combined results also have a `suggestions` array of `{targetId, proposed, reason, evidence: {quote}}` entries. Each suggested bullet needs an exact quote from its own selected source and can only target that line. The browser stages the whole response for review only after all changes pass validation.
 - Sanitized error codes distinguish local authentication, provider key/access, model/request rejection, rate/quota, refusal, timeout, network and invalid output. Provider error text is never returned.
 
 ## Validation and opt-in live smoke
@@ -70,13 +70,13 @@ For an optional live smoke, prepare a handoff using synthetic resume text and a 
 
 ## Browser integration
 
-Run the relay as above, then run `npm start` in another terminal and open Voca locally. In Tailor, select evidence and prepare an AI prompt. The API section then lets you enter the relay access token, check the relay, select one of its configured models, and enter your provider API key. Review the displayed JSON payload and check the explicit paid-request consent before generating. The resulting suggestion is pending until you accept/edit/reject it.
+Run the relay as above, then run `npm start` in another terminal and open Voca locally. In Tailor, select evidence and prepare an AI prompt. Enter the relay access token, check the relay, select one of its configured models and enter your provider API key. With a supported relay you can also select up to five experience bullets. Review the displayed JSON payload and give consent before each potentially billable request. The summary and each suggested bullet remain pending until individually accepted, edited or rejected.
 
-The connection check uses authenticated `GET /api/capabilities`. It returns the OpenAI provider identifier and configured model IDs without sending resume text or the provider key to OpenAI. It does **not** verify API billing or provider/model access. Those are checked by the generation request.
+The connection check uses authenticated `GET /api/capabilities`. It returns the OpenAI provider identifier, configured model IDs and `maxExperienceBullets` when the relay supports combined tailoring. Relays without that field support summary-only generation. The check sends no resume text or provider key. A generation request checks API account and model access.
 
 The default local relay is `http://127.0.0.1:8787` and accepts `http://localhost:3000`. If you open the frontend on another local port/host, set `VOCA_ORIGIN` to that exact origin before starting the relay. The UI supports cancellation and aborts requests on draft changes/navigation. Credentials stay in component memory, are cleared on draft changes/navigation or with Clear credentials, and never enter the profile or backups. Provider keys are also cleared on successful generation. No automatic retry is made.
 
-For a future reviewed deployment, `REACT_APP_VOCA_RELAY_URL` pins the HTTPS relay origin at build time (no paths, credentials, query strings or fragments). This is a public URL setting, **not a secret**. There is no user-editable endpoint field or fallback to another destination. Loopback HTTP is allowed only from local HTTP pages. The public GitHub Pages build has no relay configured and retains manual handoff. Never put a relay token or provider key in build variables. A hosted adapter must implement the same authenticated capabilities and tailoring routes, CORS and bounded-error contract; the existing loopback server must not simply be exposed publicly.
+The GitHub Pages build uses `REACT_APP_VOCA_RELAY_URL` to pin the HTTPS relay origin at build time. Set only the public origin, without paths, credentials, query strings or fragments. Never put a relay token or provider key in build variables. Loopback HTTP is allowed from local HTTP pages. The hosted beta uses Cloudflare and retains manual handoff.
 
 Browser CI intercepts relay traffic with synthetic fixtures and verifies consent, source preservation, mandatory review, credential non-persistence, cancellation and stale responses on desktop/mobile. No real provider key is used.
 
