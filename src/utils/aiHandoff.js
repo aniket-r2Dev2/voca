@@ -13,6 +13,7 @@ export function availableEvidence(review) {
 }
 
 export function prepareHandoff(review, selected, requestId) {
+  if (review.proposal?.decision === 'pending') throw new Error('Review or reject the pending summary suggestion first.');
   const evidence = availableEvidence(review).filter(item => selected.includes(item.path));
   if (!evidence.length) throw new Error('Select at least one source passage.');
   const before = review.version.profile.summary || '';
@@ -41,6 +42,12 @@ export function importHandoff(text, request, review) {
   } catch {
     throw new Error('Paste the JSON response from your AI chat.');
   }
+  return importSummarySuggestion(result, request, review);
+}
+
+export function importSummarySuggestion(result, request, review) {
+  if (!request || request.binding !== JSON.stringify(review)) throw new Error('This draft changed. Prepare a new prompt for its current version.');
+  if (review.proposal?.decision === 'pending') throw new Error('Review or reject the pending summary suggestion first.');
   if (!result || result.requestId !== request.requestId) throw new Error('This response belongs to a different prompt.');
   const evidence = result.evidence;
   if (!request.evidence.some(item => item.path === evidence?.path && typeof evidence.quote === 'string'

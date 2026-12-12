@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer';
 import { timingSafeEqual } from 'node:crypto';
 import provider from '../server/provider.cjs';
-const { RelayError, INPUT_BYTES, validateInput, generate } = provider;
+const { RelayError, INPUT_BYTES, capabilities, validateInput, generate } = provider;
 
 async function readBody(request, signal) {
   const reader = request.body.getReader(); const chunks = []; let size = 0;
@@ -46,7 +46,7 @@ export function createWorker(fetchImpl = fetch, timeoutMs = 60000) {
     const expected = Buffer.from(`Bearer ${env.VOCA_RELAY_TOKEN}`);
     if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return send(401, { error: 'unauthorized' });
     if (request.method !== (url.pathname === '/api/capabilities' ? 'GET' : 'POST')) return send(405, { error: 'method_not_allowed' });
-    if (url.pathname === '/api/capabilities') return send(200, { provider: 'openai', models });
+    if (url.pathname === '/api/capabilities') return send(200, capabilities(models));
     if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type') || '')) return send(415, { error: 'json_required' });
     const key = request.headers.get('X-Provider-Key');
     if (!/^[\x21-\x7e]{10,512}$/.test(key || '')) return send(400, { error: 'provider_key_required' });

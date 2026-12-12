@@ -6,6 +6,13 @@ const { validateInput } = require('./provider.cjs');
 const token = 't'.repeat(48);
 const input = { requestId: 'request-1', model: 'test-model', jobDescription: 'Build accessible interfaces.', evidence: [{ path: 'profile.summary', quote: 'Built accessible React interfaces.' }] };
 const result = { requestId: input.requestId, proposed: 'Built accessible React interfaces.', reason: 'Relevant interface work.', evidence: input.evidence[0] };
+const bullets = [
+  { targetId: 'experience:0:line:0', before: '- Built accessible UIs.', evidence: { quote: '- Built accessible UIs.' } },
+  { targetId: 'experience:1:line:3', before: '- Maintained design systems.', evidence: { quote: '- Maintained design systems.' } }
+];
+const suggestions = bullets.map(({ targetId, evidence }, index) => ({
+  targetId, evidence, proposed: ['- Developed accessible UIs.', '- Supported design systems.'][index], reason: 'Relevant work.'
+}));
 const headers = { Authorization: `Bearer ${token}`, 'X-Provider-Key': 'test-provider-key', 'Content-Type': 'application/json' };
 const response = (value = result) => Response.json({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(value) }] }] });
 async function fixture(t, options = {}) {
@@ -31,6 +38,52 @@ test('only approved fields go to fixed OpenAI endpoint; output stays review-comp
   assert.equal(payload.text.format.strict, true);
   assert.deepEqual(JSON.parse(payload.input), { requestId: input.requestId, jobDescription: input.jobDescription, evidence: input.evidence });
   assert.ok(!options.body.includes(token));
+});
+test('one OpenAI request carries the approved summary evidence and selected bullets', async t => {
+  const calls = [];
+  const combined = { ...result, suggestions };
+  const { post } = await fixture(t, { fetchImpl: async (...args) => { calls.push(args); return response(combined); } });
+  const reply = await post({ ...input, bullets });
+  assert.equal(reply.status, 200);
+  assert.deepEqual(await reply.json(), combined);
+  assert.equal(calls.length, 1);
+  const payload = JSON.parse(calls[0][1].body);
+  assert.deepEqual(JSON.parse(payload.input), { requestId: input.requestId, jobDescription: input.jobDescription, evidence: input.evidence, bullets });
+  assert.equal(payload.max_output_tokens, 4000);
+  assert.equal(payload.store, false);
+  assert.equal(payload.text.format.strict, true);
+  assert.deepEqual(payload.text.format.schema.required, ['requestId', 'proposed', 'reason', 'evidence', 'suggestions']);
+  assert.equal(payload.text.format.schema.properties.suggestions.items.additionalProperties, false);
+});
+test('invalid bullet selections make no upstream request', async t => {
+  const { post, calls } = await fixture(t, { maxRequests: 10 });
+  for (const invalid of [
+    [], [...bullets, bullets[0]], Array.from({ length: 6 }, (_, line) => ({ ...bullets[0], targetId: `experience:0:line:${line}` })),
+    [{ ...bullets[0], targetId: 'profile.email' }], [{ ...bullets[0], before: 'First\nSecond' }],
+    [{ ...bullets[0], evidence: { quote: ' ' } }], [{ ...bullets[0], company: 'Extra contact data' }]
+  ]) {
+    const reply = await post({ ...input, bullets: invalid });
+    assert.equal(reply.status, 400);
+    assert.deepEqual(await reply.json(), { error: 'invalid_request' });
+  }
+  assert.equal(calls.length, 0);
+});
+test('rejects a whole batch for missing, duplicate, unsupported or crossed bullet changes', async t => {
+  let proposal;
+  const { post } = await fixture(t, { maxRequests: 10, fetchImpl: async () => response(proposal) });
+  for (const invalid of [
+    undefined, [],
+    [suggestions[0], suggestions[0]],
+    [{ ...suggestions[0], targetId: 'experience:2:line:0' }],
+    [{ ...suggestions[0], evidence: suggestions[1].evidence }],
+    [{ ...suggestions[0], decision: 'accepted' }],
+    [{ ...suggestions[0], proposed: '- First\n- Second' }]
+  ]) {
+    proposal = invalid === undefined ? result : { ...result, suggestions: invalid };
+    const reply = await post({ ...input, bullets });
+    assert.equal(reply.status, 502);
+    assert.deepEqual(await reply.json(), { error: 'invalid_provider_output' });
+  }
 });
 test('authentication, CORS, host, methods, JSON and size gates block provider calls', async t => {
   const { calls, post, url } = await fixture(t);
@@ -137,7 +190,7 @@ test('capabilities requires local authentication and makes no provider request',
   assert.equal((await fetch(endpoint)).status, 401);
   const reply = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}`, Origin: 'http://localhost:3000' } });
   assert.equal(reply.status, 200);
-  assert.deepEqual(await reply.json(), { provider: 'openai', models: ['test-model'] });
+  assert.deepEqual(await reply.json(), { provider: 'openai', models: ['test-model'], maxExperienceBullets: 5 });
   assert.equal(reply.headers.get('cache-control'), 'no-store');
   assert.equal(calls.length, 0);
 });

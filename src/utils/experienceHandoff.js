@@ -53,6 +53,11 @@ export function importExperienceHandoff(text, request, review) {
   if (typeof text !== 'string' || text.length > EXPERIENCE_HANDOFF_LIMIT) throw new Error('Use a JSON response under 100,000 characters.');
   let result;
   try { result = JSON.parse(text.trim().replace(/^\x60\x60\x60(?:json)?\s*\n([\s\S]*?)\n\x60\x60\x60$/i, '$1')); } catch { throw new Error('Paste the JSON response from your AI chat.'); }
+  return importExperienceSuggestions(result, request, review);
+}
+export function importExperienceSuggestions(result, request, review) {
+  if (!request || request.binding !== JSON.stringify(review)) throw new Error('This draft changed. Prepare a new experience prompt.');
+  if (review.experienceProposals?.some(item => item.decision === 'pending')) throw new Error('Review or reject the pending experience suggestions first.');
   if (!result || result.requestId !== request.requestId) throw new Error('This response belongs to a different experience prompt.');
   if (!Array.isArray(result.suggestions) || !result.suggestions.length || result.suggestions.length > 20) throw new Error('Return between 1 and 20 experience suggestions.');
   const proposals = result.suggestions.map(item => {

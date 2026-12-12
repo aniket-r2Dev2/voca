@@ -1,4 +1,4 @@
-import { relayEndpoint, generationPayload, relayRequest } from '../utils/providerRelay';
+import { relayEndpoint, generationPayload, importGeneration, relayRequest } from '../utils/providerRelay';
 import { prepareHandoff } from '../utils/aiHandoff';
 import { createEmptyCareerProfile } from '../utils/careerProfile';
 const { TextDecoder, TextEncoder } = require('util');
@@ -20,6 +20,52 @@ test('payload omits contacts, binds to current review and enforces relay limits'
   expect(() => generationPayload(request, { ...review, revision: 2 }, 'model')).toThrow('changed');
   const long = { ...review, job: { description: 'x'.repeat(20001) } };
   expect(() => generationPayload(prepareHandoff(long, ['profile.summary'], 'id'), long, 'model')).toThrow('20,000');
+});
+
+function combinedDraft() {
+  const source = createEmptyCareerProfile();
+  source.profile.summary = 'Built reliable services.';
+  source.profile.email = 'private@example.com';
+  source.experiences = [
+    { company: 'Private company', description: '- Built tools for 20 users.\n- Private unselected work.' },
+    { description: '- Maintained identity APIs.' }
+  ];
+  const review = { source, version: source, job: { description: 'Build services and maintain APIs' } };
+  const request = prepareHandoff(review, ['profile.summary'], 'request');
+  const selected = ['experience:0:line:0', 'experience:1:line:0'];
+  const payload = generationPayload(request, review, 'model', selected, 5);
+  const result = { requestId: request.requestId, proposed: 'Builds reliable services.', reason: 'Matches the role.', evidence: request.evidence[0],
+    suggestions: payload.bullets.map(({ targetId, evidence }, index) => ({ targetId, evidence, reason: 'Relevant work.',
+      proposed: ['- Developed tools for 20 users.', '- Supported identity APIs.'][index] })) };
+  return { review, request, selected, payload, result };
+}
+
+test('combined payload includes only explicitly selected bullet lines and summary evidence', () => {
+  const { request, review, payload, selected } = combinedDraft();
+  expect(payload.bullets.map(item => item.targetId)).toEqual(selected);
+  expect(payload.bullets[0]).toEqual({ targetId: selected[0], before: '- Built tools for 20 users.', evidence: { quote: '- Built tools for 20 users.' } });
+  expect(JSON.stringify(payload)).not.toMatch(/Private|private@example/);
+  expect(() => generationPayload(request, review, 'model', selected, 1)).toThrow('fewer experience bullets');
+  expect(() => generationPayload(request, review, 'model', [selected[0], selected[0]], 5)).toThrow('valid experience bullets');
+  const pending = { ...review, experienceProposals: [{ decision: 'pending' }] };
+  expect(() => generationPayload(prepareHandoff(pending, ['profile.summary'], 'next'), pending, 'model', selected, 5)).toThrow('pending experience');
+});
+
+test('combined import is atomic, revision bound and validates each suggestion against its own evidence', () => {
+  const { request, review, payload, result } = combinedDraft();
+  const updated = importGeneration(result, request, review, payload);
+  expect(updated.version).toBe(review.version);
+  expect(updated.proposal.decision).toBe('pending');
+  expect(updated.experienceProposals.map(item => item.decision)).toEqual(['pending', 'pending']);
+  expect(() => importGeneration(result, request, { ...review, revision: 1 }, payload)).toThrow('changed');
+  expect(() => importGeneration({ ...result, requestId: 'previous' }, request, review, payload)).toThrow('different');
+  const [first, second] = result.suggestions;
+  for (const bad of [
+    [], [first, first], [{ ...first, targetId: 'experience:0:line:1' }],
+    [{ ...first, evidence: second.evidence }], [{ ...first, proposed: '- Developed tools for 20 years.' }]
+  ]) expect(() => importGeneration({ ...result, suggestions: bad }, request, review, payload)).toThrow();
+  expect(review.proposal).toBeUndefined();
+  expect(review.experienceProposals).toBeUndefined();
 });
 function response(body, ok = true) {
   let read = false; const cancel = jest.fn();

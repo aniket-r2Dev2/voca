@@ -8,9 +8,9 @@ const env = () => ({ VOCA_RELAY_TOKEN: token, VOCA_ORIGIN: 'https://voca.heyanik
 function request(body = input, options = {}) {
   return new Request('https://voca-relay.example.workers.dev/api/tailor', { method: 'POST', headers: { Origin: env().VOCA_ORIGIN, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'X-Provider-Key': 'test-api-key' }, body: JSON.stringify(body), ...options });
 }
-function fixture() {
+function fixture(result = proposal) {
   const calls = [];
-  const worker = createWorker(async (...args) => { calls.push(args); return Response.json({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(proposal) }] }] }); });
+  const worker = createWorker(async (...args) => { calls.push(args); return Response.json({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(result) }] }] }); });
   return { calls, worker };
 }
 test('Worker reuses validated OpenAI proposal contract, never forwards relay token', async () => {
@@ -21,6 +21,16 @@ test('Worker reuses validated OpenAI proposal contract, never forwards relay tok
   assert.equal(calls.length, 1); assert.equal(calls[0][0], 'https://api.openai.com/v1/responses');
   assert.equal(calls[0][1].headers.Authorization, 'Bearer test-api-key');
   assert.ok(!JSON.stringify(calls).includes(token));
+});
+test('Worker generates a summary and selected bullet in one provider request', async () => {
+  const bullet = { targetId: 'experience:1:line:0', before: 'Maintained service.', evidence: { quote: 'Maintained service.' } };
+  const combined = { ...proposal, suggestions: [{ targetId: bullet.targetId, proposed: 'Supported service.', reason: 'Matches the role.', evidence: bullet.evidence }] };
+  const { worker, calls } = fixture(combined);
+  const reply = await worker.fetch(request({ ...input, bullets: [bullet] }), env());
+  assert.equal(reply.status, 200);
+  assert.deepEqual(await reply.json(), combined);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(JSON.parse(JSON.parse(calls[0][1].body).input).bullets, [bullet]);
 });
 test('fails closed for missing configuration, unauthorized origins/keys and oversize input', async () => {
   const { worker, calls } = fixture();
@@ -36,7 +46,7 @@ test('authenticated capabilities and CORS preflight never call the provider', as
   const url = 'https://voca-relay.example.workers.dev/api/capabilities';
   assert.equal((await worker.fetch(new Request(url), env())).status, 401);
   const reply = await worker.fetch(new Request(url, { headers: { Authorization: `Bearer ${token}` } }), env());
-  assert.deepEqual(await reply.json(), { provider: 'openai', models: ['test-model'] });
+  assert.deepEqual(await reply.json(), { provider: 'openai', models: ['test-model'], maxExperienceBullets: 5 });
   const preflight = await worker.fetch(new Request(url, { method: 'OPTIONS', headers: { Origin: env().VOCA_ORIGIN } }), env());
   assert.equal(preflight.status, 204); assert.match(preflight.headers.get('access-control-allow-methods'), /POST/);
   assert.equal(calls.length, 0);

@@ -25,7 +25,7 @@ function request(path, headers = {}, body) {
   assert.ok(ready, 'Local Worker did not become ready.');
   const headers = { Authorization: `Bearer ${token}`, Origin: 'https://voca.heyaniket.com' };
   const reply = await request('/api/capabilities', headers);
-  assert.equal(reply.status, 200); assert.deepEqual(reply.body, { provider: 'openai', models: ['test-model'] });
+  assert.equal(reply.status, 200); assert.deepEqual(reply.body, { provider: 'openai', models: ['test-model'], maxExperienceBullets: 5 });
   assert.equal(reply.headers['access-control-allow-origin'], headers.Origin);
   assert.equal((await request('/api/capabilities', { ...headers, Origin: 'https://evil.example' })).status, 403);
   assert.equal((await request('/api/tailor', { ...headers, 'Content-Type': 'application/json', 'X-Provider-Key': 'synthetic-key' }, '{}')).status, 400);
