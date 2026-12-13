@@ -1,5 +1,6 @@
 import { importSummarySuggestion } from './aiHandoff';
 import { experienceTargets, importExperienceSuggestions } from './experienceHandoff';
+import limits from './freeTailoringLimits.json';
 
 export function relayEndpoint(configured = process.env.REACT_APP_VOCA_RELAY_URL, location = window.location) {
   const value = configured || (['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://127.0.0.1:8787' : '');
@@ -21,14 +22,18 @@ const messages = {
   provider_refusal: 'The provider declined this request.', invalid_provider_output: 'The response could not be validated.',
   incomplete_provider_output: 'The response was incomplete. Try fewer source passages.',
   provider_rejected_request: 'The provider rejected the request or model settings.',
-  request_too_large: 'Select fewer passages or shorten the job description.'
+  request_too_large: 'Select fewer passages or shorten the job description.',
+  free_unavailable: 'Free tailoring is temporarily unavailable. You can still tailor manually.',
+  free_daily_limit: 'Voca’s free generations are used up for today. Try again after midnight UTC or tailor manually.',
+  free_rate_limit: 'Too many free requests. Wait a minute or tailor manually.'
 };
 export async function relayRequest(endpoint, route, { token, key, payload, signal }) {
   let response;
   try {
     response = await fetch(endpoint + route, {
       method: payload ? 'POST' : 'GET', signal, redirect: 'error', credentials: 'omit', cache: 'no-store',
-      headers: { Authorization: `Bearer ${token}`, ...(payload ? { 'Content-Type': 'application/json', 'X-Provider-Key': key } : {}) },
+      headers: { ...(token && { Authorization: `Bearer ${token}` }),
+        ...(payload && { 'Content-Type': 'application/json' }), ...(payload && token && key && { 'X-Provider-Key': key }) },
       ...(payload ? { body: JSON.stringify(payload) } : {})
     });
   } catch (error) {
@@ -51,12 +56,11 @@ export async function relayRequest(endpoint, route, { token, key, payload, signa
   if (!response.ok) throw new Error(messages[result?.error] || 'The request failed. No automatic retry was made.');
   return result;
 }
-export function generationPayload(request, review, model, selected = [], maxBullets = 0) {
+function tailoringPayload(request, review, selected, maxBullets) {
   if (!request || request.binding !== JSON.stringify(review)) throw new Error('This draft changed. Prepare a new prompt.');
-  if (!model) throw new Error('Check the relay and select a model first.');
   if (review.proposal?.decision === 'pending') throw new Error('Review or reject the pending summary suggestion first.');
   if (review.job.description.length > 20000 || request.evidence.length > 20) throw new Error('Use a job description under 20,000 characters and at most 20 passages.');
-  const payload = { requestId: request.requestId, model, jobDescription: review.job.description, evidence: request.evidence };
+  const payload = { requestId: request.requestId, jobDescription: review.job.description, evidence: request.evidence };
   if (selected.length) {
     if (selected.length > maxBullets) throw new Error('Select fewer experience bullets for this relay.');
     if (review.experienceProposals?.some(item => item.decision === 'pending')) throw new Error('Review or reject the pending experience suggestions first.');
@@ -64,7 +68,21 @@ export function generationPayload(request, review, model, selected = [], maxBull
     if (targets.length !== selected.length) throw new Error('Choose valid experience bullets from this draft.');
     payload.bullets = targets.map(({ id, before, quote }) => ({ targetId: id, before, evidence: { quote } }));
   }
+  return payload;
+}
+
+export function generationPayload(request, review, model, selected = [], maxBullets = 0) {
+  if (!model) throw new Error('Check the relay and select a model first.');
+  const payload = { ...tailoringPayload(request, review, selected, maxBullets), model };
   if (new Blob([JSON.stringify(payload)]).size > 50000) throw new Error('Select fewer passages; the API request exceeds 50,000 bytes.');
+  return payload;
+}
+
+export function freeGenerationPayload(request, review, selected) {
+  const payload = tailoringPayload(request, review, selected, limits.FREE_MAX_BULLETS);
+  if (new Blob([JSON.stringify(payload)]).size > limits.FREE_INPUT_BYTES) {
+    throw new Error('The free request exceeds 6,000 bytes. Select fewer passages or shorten the job description.');
+  }
   return payload;
 }
 

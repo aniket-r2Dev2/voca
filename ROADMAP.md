@@ -160,6 +160,7 @@ First backend slice: [local OpenAI relay and setup](docs/PROVIDER_RELAY.md). Fix
 - [x] Add OpenAI model selection, authenticated relay connection testing and API-account/billing guidance. Provider-account access is checked by generation; public activation remains pending.
 - [x] Show the relay/provider destination and exact approved payload before generation, including any selected bullet text. Exclude separate contact fields.
 - [x] Generate a summary and selected experience-bullet proposals in one OpenAI request with a supported relay. Validate quoted evidence, require individual decisions and preserve the original in a separate saved draft. Mocked tests cover both changes through export and recovery. Hosted provider validation remains tracked in #38.
+- [x] Add keyless IBM Granite tailoring through Cloudflare Workers AI. Keep an explicit payload review, source evidence checks and individual decisions. Bound anonymous usage with per-visitor limits and a global free allowance.
 - [ ] Show request limits and estimated usage/cost when reliable; label estimates and provide token/output caps.
 - [ ] Handle invalid keys, unavailable models, rate limits, quota, cancellation, timeout, malformed output and network failure.
 - [ ] No automatic paid retry loops; require an explicit retry and disclose possible additional charges.

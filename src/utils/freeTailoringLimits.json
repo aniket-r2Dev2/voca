@@ -1,0 +1,7 @@
+{
+  "FREE_MODEL": "@cf/ibm-granite/granite-4.0-h-micro",
+  "FREE_INPUT_BYTES": 6000,
+  "FREE_MAX_BULLETS": 3,
+  "FREE_MAX_OUTPUT_TOKENS": 900,
+  "FREE_DAILY_REQUESTS": 100
+}

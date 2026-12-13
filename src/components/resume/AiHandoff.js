@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ApiGeneration from './ApiGeneration';
+import FreeGeneration from './FreeGeneration';
 import { availableEvidence, prepareHandoff, importHandoff, HANDOFF_LIMIT } from '../../utils/aiHandoff';
 
 export default function AiHandoff({ review, onChange }) {
@@ -39,7 +40,7 @@ export default function AiHandoff({ review, onChange }) {
 
   return <section className="space-y-3 rounded border border-gray-400 p-4">
     <h3 className="font-semibold">Generate tailored suggestions</h3>
-    <p>Choose evidence for your summary, then use your OpenAI API key or copy a prompt into your AI chat. A supported OpenAI relay can also tailor selected experience bullets in the same request.</p>
+    <p>Choose evidence for your summary, then generate free suggestions, use your OpenAI API key, or copy a prompt into your AI chat.</p>
     <fieldset className="space-y-2">
       <legend>Choose source passages to share</legend>
       {evidence.map((item, index) => <label className="block" key={item.path}>
@@ -54,6 +55,7 @@ export default function AiHandoff({ review, onChange }) {
     <button className="underline" onClick={prepare} disabled={review.proposal?.decision === 'pending'}>Prepare AI prompt</button>
     {review.proposal?.decision === 'pending' && <p>Review or reject the pending summary suggestion before generating again.</p>}
     {request && <>
+      <FreeGeneration key={'free-' + request.requestId} request={request} review={review} onChange={onChange} />
       <ApiGeneration key={request.requestId} request={request} review={review} onChange={onChange} />
       <p>For manual summary suggestions, check the prompt for personal details before copying. Your chat service’s policies and usage limits apply.</p>
       <label className="block">Prompt to share<textarea className="block w-full rounded border p-2 dark:bg-slate-800" rows={10} readOnly value={request.prompt} /></label>

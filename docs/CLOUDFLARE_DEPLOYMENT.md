@@ -1,6 +1,6 @@
 # Cloudflare Workers deployment
 
-Cloudflare is the selected hosted relay target. The frontend stays on GitHub Pages. This first deployment is a **restricted beta**: users need a relay access token as well as their own OpenAI API key. Do not publish the relay token in source, build variables or the website. Anonymous access and multi-user token management are not implemented.
+Cloudflare hosts Voca’s relay, and the frontend stays on GitHub Pages. The **OpenAI beta** requires a relay access token and a user-supplied OpenAI API key. Keep the relay token in GitHub environment secrets and share it privately with beta testers. Free Granite tailoring uses a separate public route.
 
 ## What is implemented
 
@@ -35,7 +35,13 @@ For end-to-end smoke testing, use synthetic resume/JD data, enter your relay tok
 
 Cloudflare currently documents 100,000 Worker requests/day and 10 ms CPU per request on Free. Waiting for OpenAI does not consume CPU time, but JSON validation and authentication do. Mocked tests and Wrangler bundling do not prove production CPU usage; inspect runtime CPU metrics with synthetic traffic before expanding beta access. Limits may change; consult the official links below. Stay on Free if avoiding hosting charges is mandatory. Provider API costs still belong to users. No price estimate or free AI usage is promised.
 
-No Cloudflare account credentials or real provider credentials were available during implementation. Deployment and free-tier CPU verification remain outstanding until account setup is complete.
+### Free AI tailoring
+
+Voca’s separate keyless route uses the Workers AI binding with `@cf/ibm-granite/granite-4.0-h-micro`. Keep the account on Workers Free. The browser sends selected summary evidence, a job description and up to three selected bullet lines after consent. The Worker rejects requests above 6,000 bytes and caps generation at 900 output tokens.
+
+The free route uses a per-visitor edge rate limit of three requests per minute per location. A SQLite Durable Object enforces a global cap of 100 generation attempts per UTC day, including attempts that fail after reserving capacity. Its storage contains only a UTC date and counter. Cloudflare’s own free allocation also applies.
+
+Deployment verification uses one keyless Granite generation with synthetic data and validates the returned source quotes. Provider traffic in local tests and CI is mocked. To disable free generation, set `VOCA_FREE_TAILORING` to `off` in `worker/wrangler.jsonc` and redeploy. The token-protected OpenAI routes and manual tailoring remain available.
 
 ## Local validation
 

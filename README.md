@@ -304,7 +304,9 @@ In a draft, select source passages under **Generate tailored suggestions**, prep
 
 The prompt includes only selected summary/experience passages and the job description. Check those free-text fields for personal information before copying. The receiving chat service's policies and limits apply. Prompts and pasted responses are temporary. Prepare a fresh prompt after leaving the page or changing the draft.
 
-With the token-protected OpenAI relay, connect, choose a model and optionally select up to five experience bullets. Inspect the exact payload and authorize one potentially billable request. The summary and each bullet have separate accept, edit and reject controls. Saving keeps the reviewed wording in the job draft and preserves the original resume. Additional providers and public automatic access remain pending.
+With the token-protected OpenAI relay, connect, choose a model and optionally select up to five experience bullets. Inspect the exact payload and authorize one potentially billable request. The summary and each bullet have separate accept, edit and reject controls. Saving keeps the reviewed wording in the job draft and preserves the original resume.
+
+**Free AI tailoring** uses IBM Granite through Cloudflare Workers AI. Choose summary evidence and up to three bullets, then approve the displayed payload. Visitors can use it without a key or account. Requests share a limit of 100 generations per UTC day. Manual tailoring remains available when the quota is used up.
 
 The custom domain is `voca.heyaniket.com`, with a DNS-only CNAME to `aniket-r2dev2.github.io`. `public/CNAME` preserves it during deployments. Browser drafts belong to their original origin: export a backup on the old site before moving, then import it on the new domain.
 
