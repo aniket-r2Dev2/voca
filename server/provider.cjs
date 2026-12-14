@@ -118,4 +118,4 @@ async function generate(input, key, signal, fetchImpl = fetch) {
   try { result = JSON.parse(texts[0].text); } catch { fail(502, 'invalid_provider_output'); }
   return validateOutput(result, input);
 }
-module.exports = { RelayError, INPUT_BYTES, capabilities, validateInput, validateOutput, schema, combinedSchema, proposalInstructions, readBounded, generate };
+module.exports = { RelayError, INPUT_BYTES, capabilities, fields, validateInput, validateOutput, schema, combinedSchema, proposalInstructions, readBounded, generate };

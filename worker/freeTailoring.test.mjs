@@ -18,6 +18,13 @@ const output = {
   evidence: input.evidence[0],
   suggestions: [{ targetId: input.bullets[0].targetId, proposed: '- Verified 12 dashboards.', reason: 'Shows testing experience.', evidence: input.bullets[0].evidence }]
 };
+const proposal = {
+  proposed: output.proposed, reason: output.reason, source: 1,
+  suggestions: [{ target: 1, proposed: output.suggestions[0].proposed, reason: output.suggestions[0].reason }]
+};
+const chatCompletion = (content, finish_reason = 'stop') => ({
+  choices: [{ message: { role: 'assistant', content, reasoning_content: 'ignored' }, finish_reason }]
+});
 
 const request = (route, body, headers = {}, originHeader = origin) => new Request('https://voca.example/api/' + route, {
   method: body === undefined ? 'GET' : 'POST',
@@ -29,7 +36,7 @@ function fixture() {
   const calls = [], reservations = [], visitors = [];
   const env = {
     VOCA_ORIGIN: origin, VOCA_FREE_TAILORING: 'on',
-    AI: { run: async (...args) => { calls.push(args); return { response: JSON.stringify(output) }; } },
+    AI: { run: async (...args) => { calls.push(args); return chatCompletion(JSON.stringify(proposal)); } },
     VOCA_FREE_RATE_LIMIT: { limit: async ({ key }) => { visitors.push(key); return { success: true }; } },
     VOCA_FREE_BUDGET: { getByName: name => ({ fetch: async (_url, options) => {
       reservations.push({ name, options });
@@ -52,10 +59,49 @@ test('public capability and one bounded Granite generation require no secrets', 
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], limits.FREE_MODEL);
   assert.equal(calls[0][1].max_tokens, limits.FREE_MAX_OUTPUT_TOKENS);
-  assert.equal(calls[0][1].response_format.type, 'json_schema');
-  assert.deepEqual(JSON.parse(calls[0][1].messages[1].content), input);
+  assert.equal(Object.hasOwn(calls[0][1], 'response_format'), false);
+  assert.deepEqual(JSON.parse(calls[0][1].messages[1].content), {
+    jobDescription: input.jobDescription,
+    sources: [{ source: 1, text: input.evidence[0].quote }],
+    targets: [{ target: 1, currentText: input.bullets[0].before, sourceText: input.bullets[0].evidence.quote }]
+  });
   assert.deepEqual(visitors, ['203.0.113.42']);
   assert.deepEqual(reservations, [{ name: 'global', options: { method: 'POST' } }]);
+});
+
+test('native and fenced outputs map numbered sources and out-of-order targets to original evidence', async () => {
+  const { dispatch, env } = fixture();
+  const source = { path: 'experiences[1].description', quote: 'Maintained a CI pipeline.\nDocumented releases.' };
+  const bullet = { targetId: 'experience:1:line:3', before: '• Tested 18 releases.', evidence: { quote: '• Tested 18 releases.' } };
+  const combined = { ...input, evidence: [...input.evidence, source], bullets: [...input.bullets, bullet] };
+  const rewrite = { target: 2, proposed: '• Validated 18 releases.', reason: 'Shows release testing.' };
+  const reply = { ...proposal, source: 2, suggestions: [rewrite, proposal.suggestions[0]] };
+  const fence = '```';
+  for (const completion of [
+    { response: reply },
+    { response: JSON.stringify(reply) },
+    chatCompletion(fence + 'json\n' + JSON.stringify(reply) + '\n' + fence)
+  ]) {
+    env.AI.run = async () => completion;
+    const result = await dispatch(request('free-tailor', combined));
+    assert.equal(result.status, 200);
+    assert.deepEqual(await result.json(), {
+      ...output, evidence: source,
+      suggestions: [{ targetId: bullet.targetId, proposed: rewrite.proposed, reason: rewrite.reason, evidence: bullet.evidence },
+        output.suggestions[0]]
+    });
+  }
+});
+
+test('summary-only generation needs no bullet suggestion', async () => {
+  const { dispatch, env } = fixture();
+  const { bullets, ...summaryInput } = input;
+  const { suggestions, ...summaryProposal } = proposal;
+  const { suggestions: _suggestions, ...summaryOutput } = output;
+  env.AI.run = async () => chatCompletion(JSON.stringify(summaryProposal));
+  const result = await dispatch(request('free-tailor', summaryInput));
+  assert.equal(result.status, 200);
+  assert.deepEqual(await result.json(), summaryOutput);
 });
 
 test('origin, credentials, body bounds and target validation stop calls before quota is reserved', async () => {
@@ -79,7 +125,7 @@ test('origin, credentials, body bounds and target validation stop calls before q
   assert.deepEqual(calls, []);
 });
 
-test('rate limits, unavailable quota, provider errors and invalid evidence fail closed', async () => {
+test('rate limits, unavailable quota and provider errors fail closed', async () => {
   const { dispatch, env, calls, reservations } = fixture();
   env.VOCA_FREE_RATE_LIMIT.limit = async () => ({ success: false });
   assert.deepEqual(await (await dispatch(request('free-tailor', input))).json(), { error: 'free_rate_limit' });
@@ -92,17 +138,38 @@ test('rate limits, unavailable quota, provider errors and invalid evidence fail 
   assert.deepEqual(await (await dispatch(request('free-tailor', input))).json(), { error: 'free_unavailable' });
   assert.deepEqual(calls, []);
   env.VOCA_FREE_BUDGET.getByName = get;
-  for (const response of ['not JSON', { ...output, requestId: 'old' }, { ...output,
-    suggestions: [{ ...output.suggestions[0], evidence: { quote: 'Invented proof' } }]
-  }]) {
-    env.AI.run = async () => ({ response });
-    const reply = await dispatch(request('free-tailor', input));
+  env.AI.run = async () => { throw new Error('private data'); };
+  assert.deepEqual(await (await dispatch(request('free-tailor', input))).json(), { error: 'free_unavailable' });
+  assert.equal(reservations.length, 1);
+});
+
+test('malformed output, incomplete responses and invalid evidence selections are rejected', async () => {
+  const { dispatch, env, reservations } = fixture();
+  const selected = proposal.suggestions[0];
+  const second = { ...input.bullets[0], targetId: 'experience:2:line:0' };
+  const combined = { ...input, bullets: [...input.bullets, second] };
+  const invalid = [
+    { response: 'not JSON' },
+    { response: 'prefix ' + JSON.stringify(proposal) },
+    { response: ' '.repeat(12001) + JSON.stringify(proposal) },
+    chatCompletion(JSON.stringify(proposal), 'length'),
+    { response: { ...proposal, source: '1' } },
+    { response: { ...proposal, source: 0 } },
+    { response: { ...proposal, source: 2 } },
+    { response: { ...proposal, suggestions: [] } },
+    { response: { ...proposal, suggestions: [selected, selected] } },
+    { response: { ...proposal, suggestions: [{ ...selected, target: 3 }] } },
+    { response: { ...proposal, suggestions: [{ ...selected, evidence: { quote: 'Invented proof' } }] } },
+    { response: { ...proposal, suggestions: [{ ...selected, proposed: 'Not\none line.' }] } },
+    { response: { ...proposal, reason: '' } }
+  ];
+  for (const completion of invalid) {
+    env.AI.run = async () => completion;
+    const reply = await dispatch(request('free-tailor', combined));
     assert.equal(reply.status, 502);
     assert.deepEqual(await reply.json(), { error: 'invalid_provider_output' });
   }
-  env.AI.run = async () => { throw new Error('private data'); };
-  assert.deepEqual(await (await dispatch(request('free-tailor', input))).json(), { error: 'free_unavailable' });
-  assert.equal(reservations.length, 4);
+  assert.equal(reservations.length, invalid.length);
 });
 
 test('SQLite budget grants at most 100 concurrent reservations and rolls over on the UTC day', async () => {
