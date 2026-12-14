@@ -1,11 +1,20 @@
 // Starts workerd locally with synthetic credentials. No OpenAI request is made.
 const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const { tmpdir } = require('node:os');
+const { join, resolve } = require('node:path');
 const https = require('node:https');
 const assert = require('node:assert/strict');
 const token = 'synthetic-test-token-00000000000000000000';
 const runtimeEnv = { ...process.env, WRANGLER_SEND_METRICS: 'false' };
 delete runtimeEnv.CLOUDFLARE_API_TOKEN; delete runtimeEnv.CLOUDFLARE_ACCOUNT_ID;
-const child = spawn('npm', ['exec', '--yes', '--package=wrangler@4.160.0', '--', 'wrangler', 'dev', '--config', 'worker/wrangler.jsonc', '--local', '--local-protocol', 'https', '--ip', '127.0.0.1', '--port', '8792', '--var', 'VOCA_MODELS:test-model', '--var', `VOCA_RELAY_TOKEN:${token}`], { env: runtimeEnv, detached: true, stdio: 'ignore' });
+const temp = fs.mkdtempSync(join(tmpdir(), 'voca-workerd-'));
+const configFile = join(temp, 'wrangler.json');
+const config = JSON.parse(fs.readFileSync('worker/wrangler.jsonc'));
+config.main = resolve('worker', config.main);
+delete config.ai; // Workers AI is a remote binding even in local dev. CI stays offline.
+fs.writeFileSync(configFile, JSON.stringify(config));
+const child = spawn('npm', ['exec', '--yes', '--package=wrangler@4.160.0', '--', 'wrangler', 'dev', '--config', configFile, '--local', '--local-protocol', 'https', '--ip', '127.0.0.1', '--port', '8792', '--var', 'VOCA_MODELS:test-model', '--var', `VOCA_RELAY_TOKEN:${token}`], { env: runtimeEnv, detached: true, stdio: 'ignore' });
 function request(path, headers = {}, body) {
   return new Promise((resolve, reject) => {
     const req = https.request(`https://127.0.0.1:8792${path}`, { rejectUnauthorized: false, method: body ? 'POST' : 'GET', headers, timeout: 1000 }, res => {
@@ -29,7 +38,9 @@ function request(path, headers = {}, body) {
   assert.equal(reply.headers['access-control-allow-origin'], headers.Origin);
   assert.equal((await request('/api/capabilities', { ...headers, Origin: 'https://evil.example' })).status, 403);
   assert.equal((await request('/api/tailor', { ...headers, 'Content-Type': 'application/json', 'X-Provider-Key': 'synthetic-key' }, '{}')).status, 400);
+  assert.equal((await request('/api/free-capabilities', { Origin: headers.Origin })).status, 503);
   console.log('Worker runtime verified: authentication, capabilities, CORS and validation. No provider request made.');
 })().catch(error => { console.error(error.message); process.exitCode = 1; }).finally(() => {
   try { process.kill(-child.pid, 'SIGTERM'); } catch { /* already stopped */ }
+  fs.rmSync(temp, { recursive: true, force: true });
 });
