@@ -15,7 +15,7 @@ const systemPrompt = [
 function graniteSchema(input) {
   const text = { type: 'string' };
   const number = { type: 'integer' };
-  const properties = { summary: text, reason: text, source: number };
+  const properties = { source: number, summary: text, reason: text };
   if (input.bullets) {
     properties.bullets = {
       type: 'array', minItems: 1, maxItems: input.bullets.length,
@@ -36,19 +36,21 @@ function graniteMessages(input) {
     })) })
   };
   const task = [
-    'Write a tailored resume summary and explain its relevance to the job.',
-    'Summary fields: "summary" (at most two sentences from the numbered sources), "reason" (short explanation), "source" (integer number of the supporting source).'
+    'Select ONE numbered source first. Write a tailored summary using ONLY that one source’s facts.',
+    'Summary fields: "source" (integer number of the chosen source), "summary" (at most two sentences), "reason" (short explanation of its relevance).',
+    'The job description guides relevance only. Never borrow facts or actions from it or from other sources.'
   ];
   if (bullets) {
     task.push(
       'ALSO rewrite each of the selected targets. Include a "bullets" array with one object per target.',
       'Each object must contain "target" (integer target number), "proposed" (one-line rewrite), and "reason" (short explanation).',
-      'Use only that target’s sourceText. Preserve its bullet marker, numbers, units and qualifiers. Never transfer facts between targets.'
+      'Treat each target independently. Use only its own sourceText. Never borrow actions, context, skills, or numbers from other targets, the summary or the job.',
+      'Copy every number and its unit or qualifier exactly from currentText. Keep the original bullet marker. If a safe rewrite is unclear, keep the original wording.'
     );
   }
   const format = bullets
-    ? '{"summary":"tailored summary","reason":"why","source":1,"bullets":[{"target":1,"proposed":"rewritten bullet","reason":"why"}]}'
-    : '{"summary":"tailored summary","reason":"why","source":1}';
+    ? '{"source":1,"summary":"tailored summary","reason":"why","bullets":[{"target":1,"proposed":"rewritten bullet","reason":"why"}]}'
+    : '{"source":1,"summary":"tailored summary","reason":"why"}';
   return [
     { role: 'system', content: systemPrompt },
     { role: 'user', content: task.join('\n') + '\nRequired JSON shape: ' + format +

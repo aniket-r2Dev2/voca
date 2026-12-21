@@ -25,6 +25,7 @@ jobs:
           JSON
           cat > granite-preview.mjs <<'JS'
           import { generateFree } from './freeTailoring.mjs';
+          import { sameNumericClaims, supportedNumericClaims } from '../src/utils/numericClaims.js';
           const base = {
             requestId: 'preview-smoke',
             jobDescription: 'Build internal dashboard tools and test dashboards.',
@@ -50,7 +51,10 @@ jobs:
                 VOCA_FREE_BUDGET: { getByName: () => ({ fetch: async () => new Response(null, { status: 204 }) }) }
               };
               try {
-                return Response.json({ output: await generateFree(input, diagnostic, request.signal), raw });
+                const output = await generateFree(input, diagnostic, request.signal);
+                const numericValid = supportedNumericClaims(output.proposed, output.evidence.quote) &&
+                  (output.suggestions || []).every(suggestion => sameNumericClaims(input.bullets.find(item => item.targetId === suggestion.targetId).before, suggestion.proposed));
+                return Response.json({ output, numericValid, raw });
               } catch (error) {
                 return Response.json({ error: error.code || 'provider_error', raw });
               }
@@ -69,7 +73,7 @@ jobs:
               const response = await fetch('http://127.0.0.1:8789/' + route, { signal: AbortSignal.timeout(60000) });
               const result = await response.json();
               console.log('Synthetic result:', route, response.status, JSON.stringify(result).slice(0, 12000));
-              if (!response.ok || result.error) process.exitCode = 1;
+              if (!response.ok || result.error || !result.numericValid || (route === 'probe-multi' && result.output?.suggestions?.length !== 3)) process.exitCode = 1;
             }
           })().catch(() => { console.error('Diagnostic request failed.'); process.exitCode = 1; });
           JS

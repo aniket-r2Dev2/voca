@@ -19,8 +19,8 @@ const output = {
   suggestions: [{ targetId: input.bullets[0].targetId, proposed: '- Verified 12 dashboards.', reason: 'Shows testing experience.', evidence: input.bullets[0].evidence }]
 };
 const proposal = {
-  proposed: output.proposed, reason: output.reason, source: 1,
-  suggestions: [{ target: 1, proposed: output.suggestions[0].proposed, reason: output.suggestions[0].reason }]
+  summary: output.proposed, reason: output.reason, source: 1,
+  bullets: [{ target: 1, proposed: output.suggestions[0].proposed, reason: output.suggestions[0].reason }]
 };
 const chatCompletion = (content, finish_reason = 'stop') => ({
   choices: [{ message: { role: 'assistant', content, reasoning_content: 'ignored' }, finish_reason }]
@@ -59,8 +59,10 @@ test('public capability and one bounded Granite generation require no secrets', 
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], limits.FREE_MODEL);
   assert.equal(calls[0][1].max_tokens, limits.FREE_MAX_OUTPUT_TOKENS);
-  assert.equal(Object.hasOwn(calls[0][1], 'response_format'), false);
-  assert.deepEqual(JSON.parse(calls[0][1].messages[1].content), {
+  assert.deepEqual(calls[0][1].response_format.json_schema.required, ['source', 'summary', 'reason', 'bullets']);
+  const prompt = calls[0][1].messages[1].content;
+  assert.match(prompt, /Include a "bullets" array with one object per target/);
+  assert.deepEqual(JSON.parse(prompt.split('\nINPUT:\n')[1].split('\nEND INPUT.')[0]), {
     jobDescription: input.jobDescription,
     sources: [{ source: 1, text: input.evidence[0].quote }],
     targets: [{ target: 1, currentText: input.bullets[0].before, sourceText: input.bullets[0].evidence.quote }]
@@ -75,7 +77,7 @@ test('native and fenced outputs map numbered sources and out-of-order targets to
   const bullet = { targetId: 'experience:1:line:3', before: '• Tested 18 releases.', evidence: { quote: '• Tested 18 releases.' } };
   const combined = { ...input, evidence: [...input.evidence, source], bullets: [...input.bullets, bullet] };
   const rewrite = { target: 2, proposed: '• Validated 18 releases.', reason: 'Shows release testing.' };
-  const reply = { ...proposal, source: 2, suggestions: [rewrite, proposal.suggestions[0]] };
+  const reply = { ...proposal, source: 2, bullets: [rewrite, proposal.bullets[0]] };
   const fence = '```';
   for (const completion of [
     { response: reply },
@@ -96,7 +98,7 @@ test('native and fenced outputs map numbered sources and out-of-order targets to
 test('summary-only generation needs no bullet suggestion', async () => {
   const { dispatch, env } = fixture();
   const { bullets, ...summaryInput } = input;
-  const { suggestions, ...summaryProposal } = proposal;
+  const { bullets: _bullets, ...summaryProposal } = proposal;
   const { suggestions: _suggestions, ...summaryOutput } = output;
   env.AI.run = async () => chatCompletion(JSON.stringify(summaryProposal));
   const result = await dispatch(request('free-tailor', summaryInput));
@@ -145,7 +147,7 @@ test('rate limits, unavailable quota and provider errors fail closed', async () 
 
 test('malformed output, incomplete responses and invalid evidence selections are rejected', async () => {
   const { dispatch, env, reservations } = fixture();
-  const selected = proposal.suggestions[0];
+  const selected = proposal.bullets[0];
   const second = { ...input.bullets[0], targetId: 'experience:2:line:0' };
   const combined = { ...input, bullets: [...input.bullets, second] };
   const invalid = [
@@ -156,11 +158,12 @@ test('malformed output, incomplete responses and invalid evidence selections are
     { response: { ...proposal, source: '1' } },
     { response: { ...proposal, source: 0 } },
     { response: { ...proposal, source: 2 } },
-    { response: { ...proposal, suggestions: [] } },
-    { response: { ...proposal, suggestions: [selected, selected] } },
-    { response: { ...proposal, suggestions: [{ ...selected, target: 3 }] } },
-    { response: { ...proposal, suggestions: [{ ...selected, evidence: { quote: 'Invented proof' } }] } },
-    { response: { ...proposal, suggestions: [{ ...selected, proposed: 'Not\none line.' }] } },
+    { response: { summary: proposal.summary, reason: proposal.reason, source: 1 } },
+    { response: { ...proposal, bullets: [] } },
+    { response: { ...proposal, bullets: [selected, selected] } },
+    { response: { ...proposal, bullets: [{ ...selected, target: 3 }] } },
+    { response: { ...proposal, bullets: [{ ...selected, evidence: { quote: 'Invented proof' } }] } },
+    { response: { ...proposal, bullets: [{ ...selected, proposed: 'Not\none line.' }] } },
     { response: { ...proposal, reason: '' } }
   ];
   for (const completion of invalid) {
